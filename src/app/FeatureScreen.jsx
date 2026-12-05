@@ -1,4 +1,4 @@
-import { WordDeck, KijuDeck, Basics, GrammarHub, Situations, Translate, Quiz, Listen, ListenHub, Conjugate, Match, Rpg, Repeat, Adverb, WordManager, SwissCourse, TravelCourse, N3Course, DrillHub, StreamQuiz, ComposeQuiz, SpeakPractice, StoryListen, GrammarUse } from './screens.js';
+import { WordDeck, KijuDeck, Basics, GrammarHub, Situations, Translate, Quiz, Listen, ListenHub, Conjugate, Match, Rpg, Repeat, Adverb, WordManager, SwissCourse, TravelCourse, N3Course, DrillHub, StreamQuiz, ComposeQuiz, SpeakPractice, StoryListen, GrammarUse, AskLog } from './screens.js';
 import { filterByLevel } from '../lib/wordFilters.js';
 
 export default function FeatureScreen({
@@ -10,6 +10,7 @@ export default function FeatureScreen({
   storyStore,
   setStoryStore,
   asks = [],
+  signedIn = false,
   setAsks,
   startWordDeck,
   startKijuDeck,
@@ -268,6 +269,7 @@ export default function FeatureScreen({
                 onExit={onExit}
               />
             )}
+            {sub === 'asklog' && <AskLog asks={asks} onToast={showToast} signedIn={signedIn} />}
             {sub === 'grammaruse' && (
               <GrammarUse
                 key={grammarUseGid || 'quest'}

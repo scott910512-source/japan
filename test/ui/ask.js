@@ -222,6 +222,9 @@ const openAsk = async (page) => {
       () => JSON.parse(localStorage.getItem('jp_manabu_asks_v1') || '[]'),
     );
     ok('물어본 게 기기에 남는다', saved.length === 1 && saved[0].items.length === 2);
+    /* ★ 물어본 낱말은 약점 장부에 「물어봄」으로 — 헷갈렸다는 신호(lib/weak.js ASKED) ★ */
+    const weak = await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_progress_v1') || '{}').weak || {});
+    ok('★ 물어본 카드가 약점 장부에 「물어봄 1」로 적힌다 ★', saved[0].cardId && weak[saved[0].cardId]?.asked === 1, JSON.stringify(weak[saved[0].cardId] || null));
 
     /* ★ 외우는 법 추천 — 마음에 드는 것을 골라 그 카드의 메모에 담는다 ★
        글상자를 비운 채 누르면 지금 보는 카드로 묻는다 */

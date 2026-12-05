@@ -17,6 +17,7 @@
  * 이 파일은 저장소(localStorage)만 다룬다. 화면 상태는 applyExtra가 돌려준 이름을 보고 hook이 다시 읽는다. */
 
 import { mergePlan } from './plan.js';
+import { KEEP_ASKS, trimAsks } from './asklog.js';
 
 export const EXTRA_META_KEY = 'jp_manabu_extra_meta_v1';
 
@@ -42,7 +43,8 @@ export const EXTRA_COUNTERS = {
 export const DEVICE_ID_KEY = 'jp_manabu_device_id_v1';
 /* 목록 · 합친다 */
 export const EXTRA_LISTS = {
-  asks: { key: 'jp_manabu_asks_v1', id: 'key', keep: 40 },
+  /* 곤에게 물어본 것 — 천 개까지, 오래된 것은 줄여서(lib/asklog.js) */
+  asks: { key: 'jp_manabu_asks_v1', id: 'key', keep: KEEP_ASKS, shape: trimAsks },
   translations: { key: 'jp_manabu_translations_v1', id: 'id', keep: 50 },
 };
 const GONE_DAYS = 90;
@@ -153,7 +155,7 @@ export function mergeExtra(local, remote) {
       .filter((it) => !(gone[idOf(it, spec.id)] >= (Number(it.at) || 0)))
       .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
       .slice(0, spec.keep);
-    lists[name] = { items, gone };
+    lists[name] = { items: spec.shape ? spec.shape(items) : items, gone };
   }
   const counters = {};
   for (const name of new Set([...Object.keys(local.counters || {}), ...Object.keys(remote.counters || {})])) {
