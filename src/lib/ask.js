@@ -11,10 +11,12 @@
  * 넘길지만 정한다. */
 
 import { FAST_GEMINI_MODEL, PROVIDERS, callClaude, callGemini, resolveProvider } from './aiClient.js';
+import { trimAsks } from './asklog.js';
 
 export const MAX_QUESTION_CHARS = 200;
 export const MAX_ITEMS = 4;
-export const KEEP_ASKS = 40;   // 최근 것만 남긴다. 학습 기록을 밀어내면 안 된다
+/* 천 개까지 모은다 — 오래된 것은 줄여서(lib/asklog.js) */
+export { KEEP_ASKS } from './asklog.js';
 export const MAX_KANJI = 4;    // 한자 설명에 담는 글자 수
 export const MAX_TIPS = 3;     // 외우는 법 추천 수
 
@@ -212,14 +214,14 @@ export function askKey(cardId, question) {
 const OLD_REFUSAL = /관계\s*없는 질문/;
 export function findAsk(history = [], cardId, question) {
   const key = askKey(cardId, question);
-  const hit = history.find((h) => h.key === key) || null;
+  const hit = history.find((h) => h.key === key && !h.compact) || null;   // 줄여 둔 옛 답은 다시 꺼내지 않는다 — 자세한 답을 새로
   if (hit && !(hit.items?.length) && OLD_REFUSAL.test(hit.answer || '')) return null;
   return hit;
 }
 
 export function rememberAsk(history = [], entry) {
   const rest = history.filter((h) => h.key !== entry.key);
-  return [entry, ...rest].slice(0, KEEP_ASKS);
+  return trimAsks([entry, ...rest]);
 }
 
 /* 물어본다. 어느 제공처든 같은 모양으로 돌려준다. */

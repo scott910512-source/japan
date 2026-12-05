@@ -28,6 +28,7 @@ export const DrillHub = lazy(() => import('../screens/DrillHub.jsx'));
 export const StreamQuiz = lazy(() => import('../screens/StreamQuiz.jsx'));
 export const ComposeQuiz = lazy(() => import('../screens/ComposeQuiz.jsx'));
 export const GrammarUse = lazy(() => import('../screens/GrammarUse.jsx'));
+export const AskLog = lazy(() => import('../screens/AskLog.jsx'));
 /* 말하기 연습 — 문장을 보고 말해 본 뒤 정답을 듣는다 */
 export const SpeakPractice = lazy(() => import('../screens/SpeakPractice.jsx'));
 export const StoryListen = lazy(() => import('../screens/StoryListen.jsx'));

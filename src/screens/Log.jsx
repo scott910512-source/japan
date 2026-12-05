@@ -52,7 +52,7 @@ function monthGrid(year, month) {
 const AREA_LABEL = { vocab: '어휘', grammar: '문법', kanji: '한자', reading: '독해', listening: '청해' };
 
 export default function Log({
-  words = [], weakLedger = null, kijuFirst = null, onStudyIds = null, grammarUse = null, onOpenGrammarUse = null,
+  words = [], weakLedger = null, kijuFirst = null, onStudyIds = null, askCount = 0, onOpenAsks = null, grammarUse = null, onOpenGrammarUse = null,
   review, stats, streak, grammarLeft, stat, rounds,
   n3Summary, weakWords, showN3, onOpenStudy, onOpenReview, onOpenQuiz, onOpenWrong, wrongCount = 0, onOpenWeak, weakGrammar = 0, reviewLeft = 0,
 }) {
@@ -172,6 +172,13 @@ export default function Log({
           <span className="rv-cnt">{weakWords + weakGrammar}</span>
           <IconChevron className="chev" />
         </button>
+        {onOpenAsks && (
+          <button className="listrow me-row" data-row="asks" onClick={onOpenAsks}>
+            <span className="rv-body"><b>곤에게 물어본 것</b><span>질문 · 답 모아 보기 · 파일로 내보내기</span></span>
+            <span className="rv-cnt">{askCount}</span>
+            <IconChevron className="chev" />
+          </button>
+        )}
         <button className="listrow me-row" data-row="quiz" onClick={onOpenQuiz}>
           <span className="rv-body"><b>퀴즈</b><span>단어 시험 · 짝 맞추기 · 쭉 퀴즈 · 문장 만들기 · 동사 활용</span></span>
           <IconChevron className="chev" />

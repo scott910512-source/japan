@@ -58,6 +58,7 @@ const SUB_TITLES = {
   stream: '쭉 퀴즈',
   compose: '문장 만들기',
   grammaruse: '외운 단어로 문법 활용',
+  asklog: '곤에게 물어본 것',
   speak: '말하기 연습',
   repeat: '전체 복습 · 회독 학습',
   adverb: '부사 연습',
@@ -575,6 +576,14 @@ export default function App() {
     setProgress((p) => ({ ...p, quests: skipGrammarQuest(p.quests, skip, today) }));
   }, [setProgress, today]);
   /* 세트를 마쳤다 — 문법 기록(날짜 집합)과 오늘 퀘스트(세트 id 집합)에 한 번. 두 번 불려도 늘지 않는다 */
+  /* ★ 곤에게 물어본 것을 받는다 ★ 새로 물어본 낱말은 약점 장부에 「물어봄」으로 적는다 — 물어봤다는 건 헷갈렸다는 뜻(lib/weak.js ASKED) */
+  const handleAsks = useCallback((next) => {
+    const had = new Set((asks || []).map((h) => `${h.key}|${h.at}`));
+    const fresh = (next || []).filter((h) => h?.cardId && !had.has(`${h.key}|${h.at}`));
+    if (fresh.length) noteWeakness(fresh.map((h) => ({ id: h.cardId, kind: WEAK_KIND.ASKED })));
+    setAsks(next);
+  }, [asks, noteWeakness, setAsks]);
+
   const onGrammarRecord = useCallback((outcome, run) => {
     setProgress((p) => ({ ...p, grammarUse: applyOutcome(p.grammarUse, outcome), quests: noteGrammarSet(p.quests, run.id, today) }));
   }, [setProgress, today]);
@@ -759,7 +768,7 @@ export default function App() {
               memos={memos}
               onSaveMemo={saveMemo}
               asks={asks}
-              onAsks={setAsks}
+              onAsks={handleAsks}
               onAddWord={addWord}
               onReviewChange={applyReview}
               onFinished={(id, info) => {
@@ -806,7 +815,7 @@ export default function App() {
         <GonAsk
           settings={settings}
           asks={asks}
-          onAsks={setAsks}
+          onAsks={handleAsks}
           onAddWord={addWord}
           onToast={showToast}
           placement="top"
@@ -916,6 +925,8 @@ export default function App() {
             weakWords={weakWords}
             weakGrammar={n3Wrong.grammar}
             onOpenWeak={() => openSub('weakbook')}
+            askCount={asks.length}
+            onOpenAsks={() => openSub('asklog')}
             showN3={Boolean(settings.menus?.n3)}
             onOpenStudy={() => selectTab('study')}
             reviewLeft={reviewLeft}
@@ -1033,7 +1044,8 @@ export default function App() {
                 storyStore={storyStore}
                 setStoryStore={setStoryStore}
                 asks={asks}
-                setAsks={setAsks}
+                setAsks={handleAsks}
+                signedIn={Boolean(authSession?.user)}
                 composeStart={composeStart}
                 onAttempt={recordAttempt}
                 sub={sub}
@@ -1140,7 +1152,7 @@ export default function App() {
       <GonAsk
         settings={settings}
         asks={asks}
-        onAsks={setAsks}
+        onAsks={handleAsks}
         onAddWord={addWord}
         onToast={showToast}
         /* 떠 있는 단추는 두지 않는다 — 아래 버튼과 퀘스트 줄의 오른쪽(진행 숫자 · 화살표)을 가렸다.

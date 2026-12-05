@@ -57,6 +57,7 @@ export function weakEntry(ledger, id) {
     /* 「다 외웠어요」를 누른 시각 · 마지막으로 바퀴가 쌓인 시각 — 있을 때만 싣는다(합칠 때 본다) */
     ...(num(raw.clearedAt) ? { clearedAt: num(raw.clearedAt) } : {}),
     ...(num(raw.stuckAt) ? { stuckAt: num(raw.stuckAt) } : {}),
+    ...(num(raw.asked) ? { asked: num(raw.asked) } : {}),
   };
 }
 
@@ -84,6 +85,8 @@ export const WEAK_KIND = {
      스무 개를 세 번 돌았는데 아직 안 떨어졌다는 뜻이고, 그건 사람이
      직접 낸 신호다. */
   STUCK: 'stuck',
+  /* ★ 곤에게 물어봤다 ★ (2026-12-05) 물어봤다는 건 헷갈렸다는 뜻이다 — 두 번까지 신호로 센다(lib/asklog.js) */
+  ASKED: 'asked',
   /* 「다 외웠어요」를 눌렀다. 쌓아 둔 바퀴 수를 0으로 되돌린다 —
      그 수의 뜻이 「아직 안 뗀 채로」라서, 뗀 순간 더는 참이 아니다. */
   CLEARED: 'cleared',
@@ -104,6 +107,7 @@ export function noteWeak(ledger = {}, notes = [], at = Date.now()) {
     else if (n.kind === WEAK_KIND.QUIZ_RIGHT) next.quizRight = cur.quizRight + 1;
     else if (n.kind === WEAK_KIND.LISTEN) next.listen = cur.listen + 1;
     else if (n.kind === WEAK_KIND.STUCK) { next.stuck = cur.stuck + 1; next.stuckAt = at; }
+    else if (n.kind === WEAK_KIND.ASKED) next.asked = (cur.asked || 0) + 1;
     else if (n.kind === WEAK_KIND.CLEARED) {
       if (!cur.stuck) continue;      // 되돌릴 게 없으면 장부를 안 건드린다
       next.stuck = 0;
@@ -221,6 +225,8 @@ export function weakScore(st, rec) {
  * 회독 쪽 기준(isWeak)을 그대로 품는다. 거기 걸리던 것이 여기서 빠지면
  * 같은 이름이 두 숫자를 갖게 된다 — 이 앱에서 한 번 겪은 일이라, 더하기만
  * 한다. 시험 오답과 잊어버림이 그 더하는 몫이다. */
+/* 물어본 횟수는 두 번까지만 센다 — 궁금한 게 많은 낱말이 끝없이 약점에 묶이지 않게 */
+export const ASKED_CAP = 2;
 export function errorSignals(st, rec) {
   const s = st || {};
   const r = rec || emptyWeak();
@@ -228,7 +234,8 @@ export function errorSignals(st, rec) {
     + r.quizWrong
     + r.forgot * 2
     + Math.floor(r.stuck / STUCK_PER_SIGNAL)
-    + (r.fastDays != null && r.fastDays <= 3 ? 1 : 0);
+    + (r.fastDays != null && r.fastDays <= 3 ? 1 : 0)
+    + Math.min(ASKED_CAP, r.asked || 0);
 }
 
 export function isWeakNow(st, rec, threshold = WEAK_THRESHOLD) {
@@ -333,6 +340,7 @@ export function mergeWeak(local = {}, remote = {}) {
       at: Math.max(a.at, b.at),
       ...(cleared ? { clearedAt: cleared } : {}),
       ...(Math.max(a.stuckAt || 0, b.stuckAt || 0) ? { stuckAt: Math.max(a.stuckAt || 0, b.stuckAt || 0) } : {}),
+      ...(Math.max(a.asked || 0, b.asked || 0) ? { asked: Math.max(a.asked || 0, b.asked || 0) } : {}),
     };
   }
   return out;
