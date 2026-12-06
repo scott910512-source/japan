@@ -64,6 +64,8 @@ const fits = async (loc) => {
   console.log('\n[ 문법 시트 — 뒤로가기는 시트만 닫는다 ]');
   {
     await openMenu(page, '문법');
+    /* 문법 메뉴의 첫 탭은 「강의」 — 기초문법 탭을 연다 */
+    if (await page.locator('.gm-tabs [data-tab="cards"]').count()) { await page.locator('.gm-tabs [data-tab="cards"]').click(); await page.waitForTimeout(300); }
     await page.locator('.gram-card').first().click();
     await page.waitForTimeout(700);
     ok('시트가 떴다', await page.locator('.sheet.open').count() === 1);

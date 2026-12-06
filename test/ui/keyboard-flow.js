@@ -61,6 +61,8 @@ try {
 
   // Grammar sheet owns digits; held Enter cannot advance across multiple questions.
   await openMenu(page, '문법');
+  /* 문법 메뉴의 첫 탭은 「강의」 — 기초문법 탭을 연다 */
+  if (await page.locator('.gm-tabs [data-tab="cards"]').count()) { await page.locator('.gm-tabs [data-tab="cards"]').click(); await page.waitForTimeout(300); }
   await page.locator('.gram-card').first().click();
   const grammar = page.locator('.grammar-session');
   await grammar.waitFor();

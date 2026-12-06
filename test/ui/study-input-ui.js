@@ -39,6 +39,8 @@ try {
     localStorage.setItem('jp_manabu_custom_words_v1', JSON.stringify(fixtures));
     const now = new Date();
     const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    /* 오늘의 문법 강의는 건너뛴다 — 이 검사는 새로 배우기 카드를 본다(큰 버튼이 하루 흐름의 첫 차례를 연다) */
+    localStorage.setItem('jp_manabu_progress_v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('jp_manabu_progress_v1') || '{}'), quests: { day: date, lectureSkip: true } }));
     localStorage.setItem('jp_manabu_plan_v1', JSON.stringify({ v: 1, date, goals: { fresh: 12, review: 0, weak: 0 }, assigned: fixtures.map((w) => ({ id: w.id, kind: 'word', bucket: 'fresh' })), reps: 12, done: {}, extra: 1, sizes: { fresh: 12, review: 0, weak: 0 } }));
   });
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(900);

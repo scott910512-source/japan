@@ -167,7 +167,7 @@ async function boot(browser, patch = {}, init = null) {
   const todayBody = await page.textContent('.screen.active');
   ok('★ 문법이 선택이라고 적혀 있다 ★', todayBody.includes('선택'),
     todayBody.replace(/\s+/g, ' ').slice(0, 120));
-  const gram = tasks.find((t) => t.includes('오늘의 문법'));
+  const gram = tasks.find((t) => t.includes('오늘의 문법') && !t.includes('오늘의 문법 강의'));   // 문법 강의 퀘스트 줄과 구별
   ok('문법 줄이 있다', Boolean(gram));
   /* 개수만 적으면 무엇을 배우는지 모른 채로 누른다 */
   ok('문법 줄에 오늘 볼 꼭지 이름이 있다', gram?.includes('짧은 테스트까지'),
@@ -339,7 +339,9 @@ async function boot(browser, patch = {}, init = null) {
        예전엔 갈래마다 20이 기본이라 자료가 쌓이면 하루가 예순 장이 됐다.
        처음 쓰는 사람이 첫날에 접는 양이다. 신규 몫만 세던 /20/ 확인을
        「총량이 스무 장을 넘지 않는다」로 바꾼다. */
-    const sum2 = Number(cta2.match(/(\d+)개/)?.[1] || 0);
+    /* 첫날 큰 버튼은 하루 흐름의 첫 차례(복습이 없으면 오늘의 문법 강의)를 연다 — 장 수는 새로 배우기 줄에서 센다 */
+    const freshRow2 = tasks2.find((t) => t.includes('새로 배우기')) || '';
+    const sum2 = Number(cta2.match(/(\d+)개/)?.[1] || freshRow2.match(/\/\s*(\d+)/)?.[1] || 0);
     ok('★ 첫날 배정이 총 스무 장 이하 ★', sum2 > 0 && sum2 <= 20, `${sum2}장`);
     ok('새로 배울 것이 실제로 담긴다',
       tasks2.some((t) => t.includes('새로 배우기') && /\d/.test(t)),
@@ -575,15 +577,15 @@ async function boot(browser, patch = {}, init = null) {
       await p5.waitForTimeout(500);
     }
     const fin5 = await p5.locator('.finish').innerText().catch(() => '');
-    /* 하루 흐름: 복습 다음은 약점 퀴즈 → 쭉 퀴즈 → 새로 배우기 순서다. 약점이 없고 외운 게 있는 이 기록에서는 쭉 퀴즈가 먼저 온다 */
-    ok('★ 복습을 끝내면 하루 흐름의 다음 단계로 이어 준다 ★', fin5.includes('다음: 쭉 퀴즈'),
+    /* 하루 흐름: 복습 다음은 오늘의 문법 강의 → 약점 퀴즈 → 쭉 퀴즈 → 새로 배우기 순서다 */
+    ok('★ 복습을 끝내면 하루 흐름의 다음 단계로 이어 준다 ★', fin5.includes('다음: 오늘의 문법 강의'),
       fin5.replace(/\n/g, ' ').slice(0, 90));
     ok('오늘로 가는 길도 남아 있다', fin5.includes('오늘로'));
 
     await p5.locator('.finish .fin-next').click({ timeout: 5000 }).catch(() => {});
     await p5.waitForTimeout(1000);
     const where = await p5.locator('.sh-title, .si-label, .sub-title').first().innerText().catch(() => '');
-    ok('눌렀더니 쭉 퀴즈가 열린다', where.includes('쭉'), where);
+    ok('눌렀더니 오늘의 문법 강의가 열린다', where.includes('문법 강의') || await p5.locator('.lecture').count() === 1, where);
     await p5.close();
   }
 
