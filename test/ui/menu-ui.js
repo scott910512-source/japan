@@ -140,7 +140,7 @@ async function boot(browser, settings = {}) {
 
   console.log('\n[ 문법 안에 넷(활용 추가) ]');
   await openMenu(page, '문법');
-  ok('갈래가 넷 — 기초 · 일상 · 문형 · 활용', await page.locator('.gm-tabs button').count() === 4 && await page.locator('.gm-tabs [data-tab="use"]').count() === 1,
+  ok('갈래가 다섯 — 강의 · 기초 · 일상 · 문형 · 활용', await page.locator('.gm-tabs button').count() === 5 && await page.locator('.gm-tabs [data-tab="use"]').count() === 1 && await page.locator('.gm-tabs [data-tab="lecture"]').count() === 1,
     (await page.locator('.gm-tabs button').allTextContents()).join(' / '));
   ok('기초문법이 있다', await page.locator('.gm-tabs [data-tab="cards"]').count() === 1);
   ok('일상문법이 있다', await page.locator('.gm-tabs [data-tab="daily"]').count() === 1);

@@ -13,7 +13,7 @@ export const SENTENCE_QUEST_SIZE = 5;
 
 export function questsOf(progress, today = todayKey()) {
   const q = progress?.quests;
-  if (!q || q.day !== today) return { day: today, stream: 0, random: 0, sentenceIds: [], sentenceSkip: false, grammarSetIds: [], grammarSkip: false, ...sealsOf(null) };
+  if (!q || q.day !== today) return { day: today, stream: 0, random: 0, sentenceIds: [], sentenceSkip: false, grammarSetIds: [], grammarSkip: false, lectureIds: [], lectureSkip: false, ...sealsOf(null) };
   return {
     day: today,
     stream: Math.max(0, Number(q.stream) || 0),
@@ -25,6 +25,10 @@ export function questsOf(progress, today = todayKey()) {
     grammarSetIds: Array.isArray(q.grammarSetIds) ? q.grammarSetIds.filter((x) => typeof x === 'string') : [],
     grammarSkip: Boolean(q.grammarSkip),
     ...(Number(q.grammarSkipAt) > 0 ? { grammarSkipAt: Number(q.grammarSkipAt) } : {}),
+    /* 오늘의 문법 강의 — 오늘 마친 강의 id(복습만 한 날은 「review:날짜」) · 건너뛰기 */
+    lectureIds: Array.isArray(q.lectureIds) ? q.lectureIds.filter((x) => typeof x === 'string') : [],
+    lectureSkip: Boolean(q.lectureSkip),
+    ...(Number(q.lectureSkipAt) > 0 ? { lectureSkipAt: Number(q.lectureSkipAt) } : {}),
     ...sealsOf(q),
   };
 }
@@ -145,6 +149,8 @@ export function mergeQuests(a, b) {
   if (sa || sb) out.sentenceSkip = sa === sb ? Boolean(a.sentenceSkip) || Boolean(b.sentenceSkip) : Boolean((sa > sb ? a : b).sentenceSkip);
   const ga = Number(a.grammarSkipAt) || 0; const gb = Number(b.grammarSkipAt) || 0;
   if (ga || gb) out.grammarSkip = ga === gb ? Boolean(a.grammarSkip) || Boolean(b.grammarSkip) : Boolean((ga > gb ? a : b).grammarSkip);
+  const la = Number(a.lectureSkipAt) || 0; const lb = Number(b.lectureSkipAt) || 0;
+  if (la || lb) out.lectureSkip = la === lb ? Boolean(a.lectureSkip) || Boolean(b.lectureSkip) : Boolean((la > lb ? a : b).lectureSkip);
   return out;
 }
 
@@ -166,4 +172,22 @@ export function grammarQuestState(progress, available, today = todayKey()) {
   if (!available && !q.grammarSetIds.length) return null;
   const done = Math.min(1, q.grammarSetIds.length);
   return { skipped: false, done, total: 1, complete: done >= 1, sets: q.grammarSetIds.length };
+}
+
+/* ── 오늘의 문법 강의 ── (2026-12-06) 복습 미션 바로 다음. 오늘 몫 = 강의 하나(들을 강의가 없으면 복습 문제만) */
+export const LECTURE_QUEST_SIZE = 1;
+export function noteLecture(prev, id, today = todayKey()) {
+  const cur = questsOf({ quests: prev }, today);
+  if (!id || cur.lectureIds.includes(id)) return prev && prev.day === today ? prev : cur;
+  return { ...cur, lectureIds: [...cur.lectureIds, id] };
+}
+export function skipLectureQuest(prev, skip = true, today = todayKey(), at = Date.now()) {
+  const cur = questsOf({ quests: prev }, today);
+  return { ...cur, lectureSkip: Boolean(skip), lectureSkipAt: at };
+}
+export function lectureQuestState(progress, today = todayKey()) {
+  const q = questsOf(progress, today);
+  if (q.lectureSkip) return { skipped: true, done: 0, total: LECTURE_QUEST_SIZE, complete: false };
+  const done = Math.min(LECTURE_QUEST_SIZE, q.lectureIds.length);
+  return { skipped: false, done, total: LECTURE_QUEST_SIZE, complete: done >= LECTURE_QUEST_SIZE, ids: q.lectureIds };
 }

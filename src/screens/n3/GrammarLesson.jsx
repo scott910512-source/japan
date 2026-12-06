@@ -37,9 +37,12 @@ const writeAns = (id, v) => {
   } catch { /* 못 적어도 레슨은 된다 */ }
 };
 
-export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQuit, onPartial, mastery }) {
-  const l = grammarById(lessonId);
-  const questions = useMemo(() => grammarQuestionsOf(lessonId), [lessonId]);
+/* lesson · questionList를 주면 그걸 쓴다 — 문법 강의(lib/grammarCourse.js)의 기초(N5) 강의는 N3 자료에 없다 */
+export default function GrammarLesson({ lessonId, lesson = null, questionList = null, rate, onAnswer, onFinish, onQuit, onPartial, mastery }) {
+  const l = lesson || grammarById(lessonId);
+  const questions = useMemo(() => questionList || grammarQuestionsOf(lessonId), [lessonId, questionList]);
+  /* 비교 · 회화가 없는 강의(기초)는 그 단계를 건너뛴다 */
+  const emptyStep = (i) => (i === 2 && !l?.compare?.length) || (i === 3 && !l?.dialog?.length);
   /* 전에 풀다 나간 답을 문제 객체로 되돌린다(자료가 바뀌어 없어진 문항은 버린다) */
   const saved = useMemo(() => {
     const v = readAns(lessonId);
@@ -58,7 +61,7 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
   useEffect(() => { if (step < 5) writePos(lessonId, step); }, [lessonId, step]);
   if (!l) return null;
 
-  const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
+  const next = () => setStep((s) => { let n = Math.min(STEPS.length - 1, s + 1); while (emptyStep(n) && n < STEPS.length - 1) n += 1; return n; });
   /* 문제를 풀다 나가면 그때까지 푼 것을 넣고 나간다 — 레슨 완료로 치지는 않는다 */
   const quit = () => {
     /* 다 풀어 놓고 「레슨 완료」 없이 나가면 진도에 안 오른다 — 그대로 완료할지 묻는다 */
@@ -85,10 +88,10 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
         <div className="sub-title">{l.title}</div>
       </div>
       <div className="n3-steps" role="tablist">
-        {STEPS.map((s, i) => (
+        {STEPS.map((s, i) => (emptyStep(i) ? null : (
           <button key={s} className={`n3-stepdot${i === step ? ' cur' : ''}${i < step ? ' past' : ''}`} onClick={() => (i <= step || result) && setStep(i)} disabled={i > step && !result}
             title={i > step && !result ? '앞 단계를 마치면 열려요' : undefined}>{i > step && !result ? `🔒 ${s}` : s}</button>
-        ))}
+        )))}
       </div>
       {/* 잠긴 단계가 왜 안 눌리는지(QA B16) */}
       {step === 0 && !result && <p className="n3-steps-note">설명부터 차례로 열려요 · 나갔다 와도 그 단계부터 이어서 해요</p>}
@@ -119,7 +122,7 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
               <JpSpeak text={ex.kana} rate={rate} id={`ex:${l.id}:${i}`} />
             </div>
           ))}
-          <button className="submit-btn" onClick={next}>비슷한 표현과 비교</button>
+          <button className="submit-btn" onClick={next}>{!l.compare?.length ? (l.dialog?.length ? '회화에서는' : `문제 풀기 (${questions.length}문제)`) : '비슷한 표현과 비교'}</button>
         </div>
       )}
 
@@ -131,7 +134,7 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
               <p>{c.note}</p>
             </div>
           ))}
-          <button className="submit-btn" onClick={next}>회화에서는</button>
+          <button className="submit-btn" onClick={next}>{l.dialog?.length ? '회화에서는' : `문제 풀기 (${questions.length}문제)`}</button>
         </div>
       )}
 
@@ -150,7 +153,7 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
               </div>
             ))}
           </div>
-          <button className="submit-btn" onClick={next}>문제 풀기 ({l.quiz.length}문제)</button>
+          <button className="submit-btn" onClick={next}>문제 풀기 ({questions.length}문제)</button>
         </div>
       )}
 
@@ -189,7 +192,7 @@ export default function GrammarLesson({ lessonId, rate, onAnswer, onFinish, onQu
           <div className="set-note">
             {result ? `${result.right} / ${result.total} 맞혔어요 · 판정: ${({ known: '알아요', vague: '애매해요', unknown: '몰라요' })[verdictFor(result.right, result.total)]} — 복습일이 정해졌어요` : ''}
           </div>
-          <button className="submit-btn n3-finish-btn" onClick={() => { writePos(lessonId, null); writeAns(lessonId, null); onFinish?.(result || { right: 0, total: l.quiz.length, results: [] }); }}>레슨 완료</button>
+          <button className="submit-btn n3-finish-btn" onClick={() => { writePos(lessonId, null); writeAns(lessonId, null); onFinish?.(result || { right: 0, total: questions.length, results: [] }); }}>레슨 완료</button>
         </div>
       )}
     </div>

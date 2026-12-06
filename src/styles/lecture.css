@@ -1,0 +1,37 @@
+/* 문법 강의 — screens/GrammarLecture.jsx · GrammarHub 「강의」 탭 · 문법 지도 강의 칸 */
+.lecture { display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px; }
+.lec-head { display: flex; align-items: baseline; gap: 8px; padding-right: 54px; }
+.lec-head b { font-size: 17px; }
+.lec-sec { font-size: 12px; color: var(--kon); font-weight: 700; }
+.lec-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.lec-done .gu-actions { display: flex; flex-direction: column; gap: 8px; }
+.leclist { display: flex; flex-direction: column; gap: 10px; }
+.leclist-sum { font-size: 13px; color: var(--ink-soft); }
+.leclist-sum b { color: var(--ink); }
+.lecsec { display: flex; flex-direction: column; gap: 6px; }
+.lecsec > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-weight: 700; }
+.lecsec > summary small { font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+.lecrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; text-align: left; }
+.lecrow .rc-body b { font-family: var(--font-ja), inherit; }
+.lecrow .lec-st { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.lecrow.s-weak .lec-st { color: var(--shu); }
+.lecrow.s-done .lec-st { color: var(--kon); }
+/* 문법 지도 — 강의 칸 */
+.lmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; }
+.lmap-cell { min-height: 34px; padding: 3px 5px; border: 0; border-radius: 7px; cursor: pointer; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-family: var(--font-ja); font-size: 12px; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+.lmap-cell.s-skip { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--kon); color: var(--kon); }
+.lmap-cell.s-skip::after { content: ' ✓'; font-size: 10px; }
+.lmap-cell.s-learning { background: color-mix(in srgb, var(--kon) 30%, var(--surface)); box-shadow: none; }
+.lmap-cell.s-review1 { background: color-mix(in srgb, var(--kon) 45%, var(--surface)); box-shadow: none; }
+.lmap-cell.s-review2 { background: color-mix(in srgb, var(--kon) 70%, var(--surface)); box-shadow: none; color: var(--surface); }
+.lmap-cell.s-master { background: var(--kon); box-shadow: none; color: var(--surface); }
+.lmap-cell.weak { background: var(--shu); box-shadow: none; color: var(--surface); }
+.lmap-cell.next { outline: 2px dashed var(--kon); outline-offset: 1px; }
+.lmap-cell.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.lmap-sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; margin: 6px 0 4px; }
+.lmap-sec small { font-weight: 500; color: var(--ink-soft); }
+.wm-cell.s-skip { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--kon); }
+.wm-cell.s-learning { background: color-mix(in srgb, var(--kon) 25%, var(--surface)); box-shadow: none; }
+.wm-cell.s-review1 { background: color-mix(in srgb, var(--kon) 45%, var(--surface)); box-shadow: none; }
+.wm-cell.s-review2 { background: color-mix(in srgb, var(--kon) 70%, var(--surface)); box-shadow: none; }
+.wm-cell.s-master { background: var(--kon); box-shadow: none; }
