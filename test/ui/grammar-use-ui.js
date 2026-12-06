@@ -264,6 +264,8 @@ const nextQ = async (page) => { await page.locator('.gu-next').click(); await pa
     await goTab(page, '내 학습');
     const map = page.locator('.gmap');
     await map.waitFor({ timeout: 10000 });
+    /* 문법 지도의 첫 탭은 「강의」(문법 강의) — 활용 칸은 「활용」 탭 */
+    await map.locator('.gmap-tabs [data-tab="use"]').click();
     ok('★ 「문법 지도」 — 24개 문법이 이름 붙은 칸으로 ★', await map.locator('.gmap-cell').count() === 24);
     const cls = async (gid) => map.locator(`.gmap-cell[data-gid="${gid}"]`).getAttribute('class');
     ok('확인 3일 = 진한 색(익숙함)', (await cls('o')).includes('s-done'), await cls('o'));

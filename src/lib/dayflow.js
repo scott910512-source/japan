@@ -10,10 +10,11 @@
  * 그 단계는 건너뛰고 그다음 단계를 내민다. 아무것도 안 남았으면 null — 화면이 「오늘로」만 보여 준다.
  *
  * 순서 말고 판단은 여기 없다. 단계가 남았는지는 부르는 쪽이 states에 넣어 준다. */
-export const FLOW = ['review', 'weakquiz', 'stream', 'fresh', 'grammar', 'sentence', 'random', 'n3'];
+export const FLOW = ['review', 'lecture', 'weakquiz', 'stream', 'fresh', 'grammar', 'sentence', 'random', 'n3'];
 
 export const FLOW_LABEL = {
   review: '복습 미션',
+  lecture: '오늘의 문법 강의',
   weakquiz: '약점 퀴즈',
   stream: '쭉 퀴즈',
   fresh: '새로 배우기',

@@ -3,6 +3,8 @@ import { GRAMMAR_USE, statusOf, modeOf } from '../lib/grammarUse.js';
 import { todayKey } from '../lib/review.js';
 
 const GrammarUse = lazy(() => import('./GrammarUse.jsx'));
+const GrammarLecture = lazy(() => import('./GrammarLecture.jsx'));
+import { useLecture } from '../hooks/useLecture.js';
 import Grammar from './Grammar.jsx';
 import GrammarMap from '../components/GrammarMap.jsx';
 import Sentence from './Sentence.jsx';
@@ -24,6 +26,8 @@ import DailyGrammar from './DailyGrammar.jsx';
  * 「電車を乗ります」라고 쓰는 사람이 규칙표를 다시 읽고 있었다. */
 
 const TABS = [
+  /* ★ 강의 ★ (2026-12-06) 설명 → 예문 → 비교 → 회화 → 문제. 기초(N5)부터 N3까지 한 줄(lib/grammarCourse.js) */
+  { id: 'lecture', label: '강의', sub: '기초부터 N3까지 — 설명 · 예문 · 문제로 하나씩. 오늘의 퀘스트와 같은 강의예요' },
   { id: 'cards', label: '기초문법', sub: '규칙을 본다' },
   { id: 'daily', label: '일상문법', sub: '자리에 넣어 본다' },
   { id: 'pattern', label: '문형 연습', sub: '외운 단어로 만들어 본다' },
@@ -32,9 +36,10 @@ const TABS = [
 
 export default function GrammarHub({
   words, progress, settings, onProgress, onPatternDone, onDailyGrammar, onToast, onAttempt,
-  review = {}, onGrammarRecord, onWordForgot, onSettingsChange = null,
+  review = {}, onGrammarRecord, onWordForgot, onSettingsChange = null, setProgress = null, applyVerdicts = null, initialLecture = undefined,
 }) {
-  const [tab, setTab] = useState('cards');
+  const [tab, setTab] = useState('lecture');
+  const [lecId, setLecId] = useState(initialLecture);   // undefined = 목록, null = 오늘의 강의, 문자열 = 그 강의
   const [useGid, setUseGid] = useState(undefined);   // undefined = 목록, null = 오늘 세트, 문자열 = 그 문법
 
   return (
@@ -53,6 +58,14 @@ export default function GrammarHub({
           매번 셋 다 들어가 보게 된다. */}
       <p className="set-note gm-note">{TABS.find((t) => t.id === tab)?.sub}</p>
 
+      {tab === 'lecture' && (lecId === undefined ? (
+        <LectureList review={review} progress={progress} onStart={setLecId} />
+      ) : (
+        <Suspense fallback={<p className="set-note">불러오는 중…</p>}>
+          <GrammarLecture key={lecId || 'today'} embedded review={review} progress={progress} lessonId={lecId} settings={settings}
+            setProgress={setProgress} applyVerdicts={applyVerdicts} onAttempt={onAttempt} onToast={onToast} onExit={() => setLecId(undefined)} />
+        </Suspense>
+      ))}
       {tab === 'cards' && <Grammar words={words} progress={progress} onProgress={onProgress} onAttempt={onAttempt} />}
       {tab === 'daily' && (
         <DailyGrammar
@@ -99,6 +112,34 @@ function UseList({ gu, onPick }) {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/* 강의 탭의 목록 — 오늘의 강의 · 문법 지도(강의 칸) · 묶음마다 강의 줄. 누르면 그 강의 */
+const STATE_KO = { fresh: '아직', skip: '진단으로 확인', learning: '들음', review1: '확인 1', review2: '확인 2+', master: '익숙함' };
+function LectureList({ review, progress, onStart }) {
+  const lec = useLecture({ review, progress, map: true });
+  const [open, setOpen] = useState(null);
+  const nextSec = lec?.sections?.find((s) => s.cells.some((c) => c.id === lec.next))?.id;
+  return (
+    <div className="leclist">
+      <button className="submit-btn lec-today" onClick={() => onStart(null)}>
+        오늘의 강의{lec?.nextTitle ? ` · 「${lec.nextTitle}」` : ''}
+      </button>
+      <GrammarMap review={review} progress={progress} only="lecture" onLecture={(id) => onStart(id)} />
+      {!lec?.sections ? <p className="set-note">강의 목록을 불러오는 중…</p> : lec.sections.map((s) => (
+        <details key={s.id} className="lecsec" data-sec={s.id} open={(open ?? nextSec) === s.id}
+          onToggle={(e) => { if (e.currentTarget.open) setOpen(s.id); }}>
+          <summary><span>{s.title}</span><small>{s.done} / {s.cells.length}{s.weak ? ` · 약점 ${s.weak}` : ''}</small></summary>
+          {s.cells.map((c) => (
+            <button key={c.id} className={`rowcard lecrow${c.weak ? ' s-weak' : c.done ? ' s-done' : ''}`} data-id={c.id} onClick={() => onStart(c.id)}>
+              <span className="rc-body"><b>{c.title}</b>{lec.next === c.id && <span>다음 강의</span>}</span>
+              <span className="lec-st">{c.weak ? '약점' : STATE_KO[c.state]}</span>
+            </button>
+          ))}
+        </details>
+      ))}
     </div>
   );
 }

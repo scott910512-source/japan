@@ -49,7 +49,7 @@ async function boot(browser) {
   ok('★ 오늘 탭에는 N3 입구(이어서 공부하기 줄)가 없다 ★', await page.locator('.hm-n3').count() === 0 && await page.locator('.hm-cont').count() === 0);
   ok('★ 「오늘」 목록에는 N3 줄이 없다 ★', await page.locator('.tdlist .tdtask', { hasText: '오늘의 N3' }).count() === 0);
   ok('N3 진도 한 줄(머리 밑)은 보기만 하는 요약으로 남는다', await page.locator('.hm-goal').count() === 1);
-  ok('오늘의 문법·복습 줄은 그대로', await page.locator('.tdlist .tdtask', { hasText: '오늘의 문법' }).count() === 1);
+  ok('오늘의 문법·복습 줄은 그대로', await page.locator('.tdlist .tdtask.tdq-bonus', { hasText: '오늘의 문법' }).count() === 1);
 
   console.log('\n[ 복습 — 기억 단계 안내 ]');
   await goTab(page, '복습');

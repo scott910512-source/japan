@@ -1,0 +1,169 @@
+/* 오늘의 문법 강의 — 복습 다음 퀘스트 줄 · 복습 문법 문제 → 강의(설명 · 예문 · 비교 · 문제 · 정리) → 끝 · 진단 건너뛰기 ·
+ * 문법 메뉴 「강의」 탭 · 문법 지도(강의 칸) (screens/GrammarLecture.jsx · lib/grammarCourse.js) */
+import { existsSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+import { ALL_WORDS } from '../../src/data/allWords.js';
+import { todayKey, addDays } from '../../src/lib/review.js';
+import { COURSE, lectureQuestions } from '../../src/lib/grammarCourse.js';
+import { goTab, openMenu } from './_nav.js';
+import { allFacets } from './_seed.js';
+
+const BASE = process.env.APP_URL || 'http://localhost:8932/japan/';
+const LOCAL_CHROME = '/opt/pw-browsers/chromium';
+const CHROME = process.env.CHROMIUM || (existsSync(LOCAL_CHROME) ? LOCAL_CHROME : undefined);
+let pass = 0; let fail = 0;
+const ok = (l, c, e) => { if (c) { pass++; console.log('  ✓', l, e !== undefined ? `— ${e}` : ''); } else { fail++; console.log('  ✗', l, e !== undefined ? `— ${e}` : ''); } };
+
+const today = todayKey();
+const ANSWER = new Map(COURSE.flatMap((id) => lectureQuestions(id).map((q) => [q.id, q.answer])));
+const known = allFacets({ lastSeen: addDays(today, -9), seenAt: 1, level: 2, box: 3, rounds: 3, streak: 1, wrongCount: 0, vagueCount: 0, due: addDays(today, 30) });
+const N5 = ALL_WORDS.filter((w) => !w.grammar && w.level === 'N5');
+const BASE_REVIEW = Object.fromEntries(N5.slice(0, 200).map((w) => [w.id, known]));
+/* 문법 활용 진단에서 です · は를 맞힌 사람 — 기초 1 · 2강은 「진단으로 확인」, 첫 강의는 ます */
+const GU = { place: { day: addDays(today, -3), res: { desu: 1, wa: 1, masu: 0 } }, g: {}, days: [addDays(today, -3)] };
+
+async function boot(browser, { review = BASE_REVIEW, progress = {} } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route('https://ifjgngkkozsiyoafhlkb.supabase.co/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await ctx.addInitScript(([r, p, d]) => {
+    window.speechSynthesis.speak = () => {};
+    if (localStorage.getItem('qa_seeded')) return;
+    localStorage.setItem('qa_seeded', '1');
+    localStorage.setItem('jp_manabu_guest_v1', '1');
+    localStorage.setItem('jp_manabu_settings_v1', JSON.stringify({ onboarded: true, canReadKana: true, autoTTS: false, levels: ['N5'], goalsV: 4 }));
+    localStorage.setItem('jp_manabu_review_v1', JSON.stringify(r));
+    localStorage.setItem('jp_manabu_progress_v1', JSON.stringify({ grammarUse: p.gu, n3: p.n3 || null, quests: { day: d, sentenceSkip: true, grammarSkip: true } }));
+  }, [review, { gu: GU, ...progress }, today]);
+  const page = await ctx.newPage();
+  page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.locator('.tabbar').waitFor({ state: 'visible', timeout: 30000 });
+  await page.waitForTimeout(1500);
+  return { page, ctx };
+}
+/* 문제 하나씩 — 정답(또는 틀린 답)을 골라 다음으로. 마지막엔 결과 */
+async function solve(page, { wrong = false } = {}) {
+  const seen = [];
+  for (let i = 0; i < 20; i += 1) {
+    const runner = page.locator('.n3-quiz');
+    if (!(await runner.count())) break;
+    const qid = await runner.getAttribute('data-qid');
+    if (seen.at(-1) === qid) { await page.waitForTimeout(150); continue; }
+    seen.push(qid);
+    const ans = ANSWER.get(qid);
+    const opts = await runner.locator('.qopt').evaluateAll((bs) => bs.map((b) => b.dataset.opt));
+    const pick = wrong ? opts.find((o) => o !== ans) : ans;
+    await runner.locator(`.qopt[data-opt="${pick}"]`).click();
+    await page.waitForTimeout(200);
+    const nx = page.locator('.n3-next');
+    if (await nx.count()) { await nx.click(); await page.waitForTimeout(200); }
+  }
+  return seen;
+}
+const lessonStep = async (page) => page.locator('.n3-grammar').getAttribute('data-step');
+async function nextLessonStep(page) {
+  const cur = await lessonStep(page);
+  await page.locator('.n3-grammar .submit-btn').last().click();
+  await page.waitForFunction((c) => document.querySelector('.n3-grammar')?.dataset.step !== c, cur, { timeout: 10000 });
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+
+  console.log('\n[ 오늘 퀘스트 — 복습 바로 다음 · 진단으로 건너뛰기 ]');
+  {
+    const due = { ...known, due: addDays(today, -1) };
+    const rv = { ...BASE_REVIEW, ...Object.fromEntries(N5.slice(0, 5).map((w) => [w.id, due])) };
+    const { page, ctx } = await boot(browser, { review: rv });
+    const rows = await page.locator('.tdq-row').allInnerTexts();
+    const iRev = rows.findIndex((t) => t.includes('복습 미션'));
+    const iLec = rows.findIndex((t) => t.includes('오늘의 문법 강의'));
+    ok('★ 「오늘의 문법 강의」 줄이 복습 미션 바로 다음 ★', iRev >= 0 && iLec === iRev + 1, rows.map((t) => t.split('\n')[1] || t).join(' | '));
+    ok('★ 진단에서 맞힌 です · は는 건너뛰고 새 강의는 「ます」 ★', rows[iLec].includes('～ます'), rows[iLec].replace(/\s+/g, ' '));
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+
+  console.log('\n[ 강의 하나 — 설명 → 예문 → 비교 → 문제 → 정리 → 끝 ]');
+  {
+    const { page, ctx } = await boot(browser);
+    await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();
+    await page.locator('.lecture').waitFor({ timeout: 15000 });
+    ok('복습할 강의가 없으면 바로 강의', (await page.locator('.lecture').getAttribute('data-phase')) === 'lesson' && (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:b-masu');
+    ok('설명: 의미 · 구조 · 왜', await page.locator('.n3-gmeaning').count() === 1 && await page.locator('.n3-gstruct').count() === 1 && await page.locator('.n3-gwhy').count() === 1);
+    ok('기초 강의는 회화 단계가 없다(빈 단계는 건너뜀)', await page.locator('.n3-stepdot').count() === 5);
+    await nextLessonStep(page);
+    ok('예문', await page.locator('.n3-ex').count() >= 1);
+    await nextLessonStep(page);
+    ok('비교(헷갈리는 곳)', await page.locator('.n3-cmp').count() >= 1);
+    await nextLessonStep(page);
+    await page.locator('.n3-quiz').waitFor();
+    const qs = await solve(page);
+    ok('★ 문제 4개 — 이 강의의 문제 ★', qs.length === 4 && qs.every((id) => id.startsWith('q:b-masu')), qs.join(','));
+    await page.locator('.n3-done').click();
+    await page.locator('.n3-recap').waitFor();
+    await page.locator('.n3-finish-btn').click();
+    await page.waitForTimeout(500);
+    ok('★ 끝 화면 · 다음 강의 안내 ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'done' && (await page.locator('.lec-done').innerText()).includes('다음 강의'));
+    const st = await page.evaluate(() => ({ rv: JSON.parse(localStorage.getItem('jp_manabu_review_v1')), p: JSON.parse(localStorage.getItem('jp_manabu_progress_v1')) }));
+    ok('★ 기록: 강의 완료 · 회독 판정(알아요) · 오늘 퀘스트 ★', st.p.n3?.lessons?.['g:b-masu']?.done && st.rv['g:b-masu']?.box === 3 && st.p.quests.lectureIds?.includes('g:b-masu'));
+    await page.locator('.lec-home').click(); await page.waitForTimeout(600);
+    const row = await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).innerText().catch(() => '');
+    ok('홈 줄이 1 / 1 · 「오늘 강의를 마쳤어요」', row.includes('마쳤어요'), row.replace(/\s+/g, ' '));
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+
+  console.log('\n[ 다음 날 — 복습 문법 문제 먼저 · 틀리면 약점 ]');
+  {
+    const rv = { ...BASE_REVIEW, 'g:b-masu': { lastSeen: addDays(today, -2), level: 1, box: 3, due: addDays(today, -1), rounds: 1, streak: 1 } };
+    const n3 = { lessons: { 'g:b-masu': { done: true, at: 1 } } };
+    const { page, ctx } = await boot(browser, { review: rv, progress: { n3 } });
+    await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();
+    await page.locator('.lecture').waitFor({ timeout: 15000 });
+    ok('★ 복습일이 된 강의 → 복습 문제부터 ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'review');
+    const qs = await solve(page, { wrong: true });
+    ok('강의마다 두 문제', qs.length === 2 && qs.every((id) => id.startsWith('q:b-masu')), qs.join(','));
+    await page.locator('.n3-done').click(); await page.waitForTimeout(400);
+    ok('★ 다음은 새 강의(を) ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'lesson' && (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:b-o');
+    const rv2 = await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_review_v1')));
+    ok('복습에서 다 틀리면 그 강의는 몰라요(약점)', rv2['g:b-masu'].box === 1);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('.tabbar').waitFor({ state: 'visible', timeout: 30000 }); await page.waitForTimeout(900);
+    if (!(await page.locator('.lecture').count())) await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();
+    await page.locator('.lecture').waitFor({ timeout: 15000 });
+    ok('★ 새로고침해도 그 자리(새 강의)부터 ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'lesson' && (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:b-o');
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+
+  console.log('\n[ 문법 메뉴 「강의」 탭 · 문법 지도 ]');
+  {
+    const rv = { ...BASE_REVIEW, 'g:b-masu': { lastSeen: today, level: 0, box: 1, due: today, rounds: 1 } };
+    const { page, ctx } = await boot(browser, { review: rv, progress: { n3: { lessons: { 'g:b-masu': { done: true } } } } });
+    await openMenu(page, '문법');
+    ok('★ 문법 메뉴의 첫 탭이 「강의」 ★', (await page.locator('.gm-tabs button').first().getAttribute('data-tab')) === 'lecture' && await page.locator('.gm-tabs [data-tab="lecture"].active').count() === 1);
+    await page.locator('.gmap-lec .lmap-cell').first().waitFor({ timeout: 10000 });
+    ok('★ 강의 지도: 147칸 ★', await page.locator('.gmap-lec .lmap-cell').count() === 147);
+    const cls = async (id) => page.locator(`.gmap-lec .lmap-cell[data-id="${id}"]`).getAttribute('class');
+    ok('진단으로 확인한 강의는 옅은 색', (await cls('g:b-desu')).includes('s-skip'));
+    ok('★ 몰라요인 강의는 약점(빨강) ★', (await cls('g:b-masu')).includes('weak'));
+    ok('다음 강의는 점선', (await cls('g:b-o')).includes('next'));
+    ok('묶음별 줄(기초 · N4 핵심 · N3 기본 · N3 뜻 묶음 16)', await page.locator('.lecsec').count() === 19);
+    await page.locator('.gmap-lec .lmap-cell[data-id="g:ni-de"]').click();
+    await page.locator('.lmap-go').click();
+    await page.locator('.lecture').waitFor({ timeout: 10000 });
+    ok('★ 지도에서 누른 강의(に / で)를 바로 듣는다 · 회화까지 6단계 ★', (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:ni-de' && await page.locator('.n3-stepdot').count() === 6);
+    await goTab(page, '내 학습');
+    const m = page.locator('.gmap').first();
+    await m.locator('.gmap-tabs [data-tab="lecture"]').waitFor({ timeout: 10000 });
+    ok('★ 내 학습의 문법 지도도 「강의」 탭이 먼저 ★', (await m.locator('.gmap-tabs .chip.active').getAttribute('data-tab')) === 'lecture' && await m.locator('.lmap-cell').count() === 147);
+    ok('가로로 넘치지 않는다', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+
+  await browser.close();
+  console.log(`\n통과 ${pass} / 실패 ${fail}`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error('CRASH:', e.message); process.exit(2); });

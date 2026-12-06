@@ -1,4 +1,4 @@
-import { WordDeck, KijuDeck, Basics, GrammarHub, Situations, Translate, Quiz, Listen, ListenHub, Conjugate, Match, Rpg, Repeat, Adverb, WordManager, SwissCourse, TravelCourse, N3Course, DrillHub, StreamQuiz, ComposeQuiz, SpeakPractice, StoryListen, GrammarUse, AskLog } from './screens.js';
+import { WordDeck, KijuDeck, Basics, GrammarHub, Situations, Translate, Quiz, Listen, ListenHub, Conjugate, Match, Rpg, Repeat, Adverb, WordManager, SwissCourse, TravelCourse, N3Course, DrillHub, StreamQuiz, ComposeQuiz, SpeakPractice, StoryListen, GrammarUse, AskLog, GrammarLecture } from './screens.js';
 import { filterByLevel } from '../lib/wordFilters.js';
 
 export default function FeatureScreen({
@@ -11,6 +11,8 @@ export default function FeatureScreen({
   setStoryStore,
   asks = [],
   signedIn = false,
+  lectureId = null,
+  lectureNext = null,
   setAsks,
   startWordDeck,
   startKijuDeck,
@@ -131,6 +133,8 @@ export default function FeatureScreen({
             {sub === 'grammar' && (
               <GrammarHub
                 onAttempt={onAttempt}
+                setProgress={setProgress}
+                applyVerdicts={applyVerdicts}
                 onSettingsChange={patchSettings}
                 words={words}
                 progress={progress}
@@ -267,6 +271,13 @@ export default function FeatureScreen({
                 onActivity={noteActivity}
                 onToast={showToast}
                 onExit={onExit}
+              />
+            )}
+            {sub === 'lecture' && (
+              <GrammarLecture
+                key={lectureId || 'quest'}
+                review={review} progress={progress} setProgress={setProgress} applyVerdicts={applyVerdicts} onAttempt={onAttempt}
+                settings={settings} lessonId={lectureId} next={lectureNext} onHome={onHome} onExit={onExit} onToast={showToast}
               />
             )}
             {sub === 'asklog' && <AskLog asks={asks} onToast={showToast} signedIn={signedIn} />}

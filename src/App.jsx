@@ -31,7 +31,8 @@ import { REGION_RULES, REGION_QUIZ_MIN, regionQuizIds, noteRegionExam, PASS_RATI
 import { weakIds, WEAK_KIND } from './lib/weak.js';
 import { noteWeakQuiz, weakQuizState, weakQuizOf } from './lib/weakquiz.js';
 import { MIN_POOL as STREAM_MIN_POOL } from './lib/stream.js';
-import { questsOf, sealQuests, sealedProgress, noteQuest, streamQuestState, randomQuestState, sentenceQuestState, planSentenceQuest, skipSentenceQuest, pickNewSentences, SENTENCE_QUEST_SIZE, grammarQuestState, noteGrammarSet, skipGrammarQuest } from './lib/quests.js';
+import { questsOf, sealQuests, sealedProgress, noteQuest, streamQuestState, randomQuestState, sentenceQuestState, planSentenceQuest, skipSentenceQuest, pickNewSentences, SENTENCE_QUEST_SIZE, grammarQuestState, noteGrammarSet, skipGrammarQuest, lectureQuestState, skipLectureQuest } from './lib/quests.js';
+import { useLecture } from './hooks/useLecture.js';
 import { knownWords, questInfo, applyOutcome, MIN_KNOWN, readRun as readGrammarRun } from './lib/grammarUse.js';
 import { readQuizKeep, clearQuizKeep } from './lib/quizkeep.js';
 import { FLOW, FLOW_LABEL, nextStep, stepOfDeck, randomTestIds, n3Open, RANDOM_TEST_SIZE, RANDOM_TEST_MIN } from './lib/dayflow.js';
@@ -59,6 +60,7 @@ const SUB_TITLES = {
   compose: '문장 만들기',
   grammaruse: '외운 단어로 문법 활용',
   asklog: '곤에게 물어본 것',
+  lecture: '오늘의 문법 강의',
   speak: '말하기 연습',
   repeat: '전체 복습 · 회독 학습',
   adverb: '부사 연습',
@@ -576,6 +578,20 @@ export default function App() {
     setProgress((p) => ({ ...p, quests: skipGrammarQuest(p.quests, skip, today) }));
   }, [setProgress, today]);
   /* 세트를 마쳤다 — 문법 기록(날짜 집합)과 오늘 퀘스트(세트 id 집합)에 한 번. 두 번 불려도 늘지 않는다 */
+  /* ★ 오늘의 문법 강의 ★ (2026-12-06) 복습 미션 바로 다음 — 복습할 문법 문제 → 새 강의 하나(lib/grammarCourse.js).
+     줄 제목(다음 강의 이름 · 복습할 강의 수)은 코스 자료를 늦게 불러와서 센다(hooks/useLecture.js) */
+  const lectureQuest = useMemo(() => lectureQuestState(progress, today), [progress, today]);
+  const lectureInfo = useLecture({ review, progress });
+  const [lectureId, setLectureId] = useState(null);
+  const startLecture = useCallback((id = null) => {
+    setDeck(null);
+    setLectureId(id);
+    nav.openMenu('lecture');
+  }, [setDeck, nav]);
+  const skipLecture = useCallback((skip = true) => {
+    setProgress((p) => ({ ...p, quests: skipLectureQuest(p.quests, skip, today) }));
+  }, [setProgress, today]);
+
   /* ★ 곤에게 물어본 것을 받는다 ★ 새로 물어본 낱말은 약점 장부에 「물어봄」으로 적는다 — 물어봤다는 건 헷갈렸다는 뜻(lib/weak.js ASKED) */
   const handleAsks = useCallback((next) => {
     const had = new Set((asks || []).map((h) => `${h.key}|${h.at}`));
@@ -598,6 +614,8 @@ export default function App() {
   const flowOpen = {
     /* 마친 줄은 뒤에서 몫이 늘어도 흐름이 다시 그리로 돌려보내지 않는다 */
     review: reviewLeft > 0 && !sealedProgress(backDone, backAssigned, seals.sealReview).complete,
+    /* 강의를 다 들었고 복습할 것도 없으면(코스 요약이 알려 준다) 줄은 있어도 차례로 안 친다 */
+    lecture: Boolean(lectureQuest && !lectureQuest.skipped && !lectureQuest.complete && !(lectureInfo && !lectureInfo.next && !lectureInfo.due)),
     weakquiz: Boolean(weakQuiz && weakQuiz.total > 0 && !weakQuiz.complete),
     stream: Boolean(streamQuest && !streamQuest.complete),
     fresh: freshLeft > 0 && !sealedProgress(freshDone, freshAssigned, seals.sealFresh).complete,
@@ -610,6 +628,7 @@ export default function App() {
     setDeck(null);
     /* 건너뛴 복습 미션으로 돌아오는 길(nextStep이 앞의 안 한 단계로 돌려보낸다) — 이 줄이 없어서 「다음: 복습 미션」을 눌러도 아무 일도 없었다 */
     if (to === 'review') startToday(['review', 'weak']);
+    else if (to === 'lecture') startLecture();
     else if (to === 'weakquiz') startWeakQuiz();
     else if (to === 'stream') startStreamQuest();
     else if (to === 'fresh') startToday(['fresh']);
@@ -617,7 +636,7 @@ export default function App() {
     else if (to === 'sentence') startSentenceQuest();
     else if (to === 'n3') nav.openMenu('n3', { view: { kind: 'today' } });
     else if (to === 'random') startRandomTest();
-  }, [setDeck, startWeakQuiz, startStreamQuest, startToday, startGrammarQuest, startSentenceQuest, startRandomTest, nav]);
+  }, [setDeck, startWeakQuiz, startStreamQuest, startToday, startGrammarQuest, startSentenceQuest, startRandomTest, startLecture, nav]);
   /* 오늘 끝 화면까지 간 카드 판(복습 · 새로 배우기) — 「다음」이 이 판들로 되돌려 보내지 않게 적어 둔다(dayflow.nextStep) */
   const [flowTried, setFlowTried] = useState({ day: today, steps: {} });
   const markTried = useCallback((step) => {
@@ -679,6 +698,7 @@ export default function App() {
       guardDeck(() => startJlptSet([word], '틀린 단어 다시 학습', `mistake:${word.id}`), `mistake:${word.id}`);
     } else if (row.ref?.startsWith('k:')) openMenu('n3', { view: { kind: 'kanjicard', id: row.ref } });
     else if (row.source === 'grammaruse' && row.ref?.startsWith('gu:')) { setGrammarUseGid(row.ref.slice(3)); openMenu('grammaruse'); }
+    else if (row.source === 'lecture' && row.ref) { setLectureId(row.ref); openMenu('lecture'); }
     else if (/^[gvrl]:/.test(row.ref || '')) openMenu('n3', { view: { kind: 'lesson', id: row.ref } });
     else if (row.source === 'compose') openMenu('compose', { mode: row.id.includes(':cloze:') ? 'blank' : row.id.includes(':write:') ? 'write' : 'build' });
     else if (row.source === 'grammar') openMenu('grammar');
@@ -876,6 +896,11 @@ export default function App() {
             onStartStreamQuest={startStreamQuest}
             randomQuest={randomQuest}
             onStartRandomTest={startRandomTest}
+            lectureQuest={lectureQuest}
+            lectureInfo={lectureInfo}
+            onStartLecture={() => startLecture()}
+            onSkipLecture={() => skipLecture(true)}
+            onUndoSkipLecture={() => skipLecture(false)}
             grammarQuest={grammarQuest}
             grammarInfo={grammarInfo}
             onStartGrammarQuest={() => startGrammarQuest()}
@@ -927,6 +952,8 @@ export default function App() {
             onOpenWeak={() => openSub('weakbook')}
             askCount={asks.length}
             onOpenAsks={() => openSub('asklog')}
+            progress={progress}
+            onOpenLecture={(id) => startLecture(id)}
             showN3={Boolean(settings.menus?.n3)}
             onOpenStudy={() => selectTab('study')}
             reviewLeft={reviewLeft}
@@ -1106,6 +1133,8 @@ export default function App() {
                 n3Next={flowAfter('n3')}
                 composeFocus={composeFocus}
                 composeNext={flowAfter('sentence')}
+                lectureId={lectureId}
+                lectureNext={flowAfter('lecture')}
                 grammarUseGid={grammarUseGid}
                 grammarNext={flowAfter('grammar')}
                 onGrammarRecord={onGrammarRecord}

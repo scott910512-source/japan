@@ -1,0 +1,187 @@
+/* ★ 문법 강의 ★ (2026-12-06) — 기초(N5)부터 N3까지 한 줄의 커리큘럼
+ *
+ *   기초 (N5)        「외운 단어로 문법 활용」의 24개 문법을 강의로 — 설명은 data/grammarUse.js · 문법 카드(gp-*),
+ *                    문제는 그 문법의 문장 틀로 만든다(lib/grammarUse.js, 사전 전체에서 · 고정 씨앗이라 늘 같은 문제)
+ *   N4 핵심 압축 복습  N3 코스 ch0 15개
+ *   N3 기본 문장      ch1 8개
+ *   N3 필수 문법      ch2 100개 — 뜻 묶음(이유 · 목적 · 변화 …) 16개로 쪼개서
+ *
+ * 강의 하나 = 설명 → 예문 → 비교 → 회화 → 문제 → 정리(screens/n3/GrammarLesson.jsx를 그대로 쓴다).
+ * 기록은 N3 코스와 같은 곳 — 회독 저장소의 강의 id(g:…) 칸과 progress.n3(완료 · 문제별 정답률 · 오답 노트).
+ * 그래서 N3 코스에서 들은 강의는 여기서도 들은 것이고, 반대도 같다.
+ *
+ * ★ 진단으로 건너뛰기 ★ 「문법 활용」 초기 진단에서 맞힌 기초 · N3 진단(applyDiagnosis)으로 건너뛴 N4 핵심은
+ * 「확인됨」으로 두고 강의 차례에서 뺀다. 문법 지도에는 옅은 색으로 남는다.
+ *
+ * 이 파일은 코스 자료를 다 불러온다 — 홈(메인 묶음)에서는 바로 부르지 말고 hooks/useLecture.js로 늦게 부른다. */
+import { GRAMMAR_LESSONS, GRAMMAR_GROUPS, GRAMMAR_QUESTIONS } from '../data/n3/grammar.js';
+import { GRAMMAR_USE } from '../data/grammarUse.js';
+import { GRAMMAR_POINTS_N5 } from '../data/grammar-points-n5.js';
+import { GRAMMAR_POINTS } from '../data/grammar-points.js';
+import { ALL_WORDS } from '../data/allWords.js';
+import { makeCtx, makeQuestions, statusOf } from './grammarUse.js';
+import { BOX, isMastered, todayKey } from './review.js';
+
+export const LECTURE_PREFIX = 'g:b-';
+export const basicId = (gid) => `${LECTURE_PREFIX}${gid}`;
+const gidOfBasic = (id) => (String(id).startsWith(LECTURE_PREFIX) ? String(id).slice(LECTURE_PREFIX.length) : null);
+export const isBasicLecture = (id) => Boolean(gidOfBasic(id));
+
+/* ── 기초 강의 — 문법 활용 자료 + 문법 카드로 같은 모양을 만든다 ── */
+const GP = new Map([...GRAMMAR_POINTS_N5, ...GRAMMAR_POINTS].map((g) => [g.id, g]));
+const stripLead = (s) => String(s || '').replace(/^접속\s*:\s*/, '').trim();
+function buildBasic(g) {
+  const cards = (g.gp || []).map((id) => GP.get(id)).filter(Boolean);
+  const struct = cards.map((c) => c.note).find((n) => /^접속/.test(n || ''));
+  const examples = [];
+  const seen = new Set();
+  const add = (jp, kana, ko) => { if (!jp || seen.has(jp) || examples.length >= 3) return; seen.add(jp); examples.push({ jp, kana: kana || jp, ko: ko || '' }); };
+  for (const c of cards) add(c.example, c.exampleKana, c.exampleKo);
+  if (g.ex) add(g.ex.jp, g.ex.kana, g.ex.ko);
+  return {
+    id: basicId(g.id), ch: 'basic', group: 'basic', title: g.title, short: g.short, gid: g.id, cat: 'grammar', tags: ['기초'],
+    meaning: [g.title, ...cards.map((c) => c.mean)].filter((v, i, a) => v && a.indexOf(v) === i).join(' — '),
+    structure: struct ? stripLead(struct.split('.')[0]) : `${g.short}${g.ex?.jp ? ` — 예) ${g.ex.jp}` : ''}`,
+    why: g.rule,
+    compare: g.tip ? [{ a: g.short, b: '', note: g.tip }] : [],
+    examples,
+    dialog: [],
+    quiz: [],   // lectureQuestions가 만든다(문장 틀이라 사전을 다 봐야 해서 처음 열 때 한 번)
+  };
+}
+const BASICS = GRAMMAR_USE.map(buildBasic);
+
+/* ── 커리큘럼 ── */
+export const SECTIONS = [
+  { id: 'basic', title: '기초 (N5)', sub: '명사문 · 조사 · ます형 · 형용사 · て형 첫걸음', ids: BASICS.map((l) => l.id) },
+  { id: 'ch0', title: 'N4 핵심 압축 복습', sub: 'N3에 꼭 필요한 조사 · 활용', ids: GRAMMAR_LESSONS.filter((l) => l.ch === 'ch0').map((l) => l.id) },
+  { id: 'ch1', title: 'N3 기본 문장 만들기', sub: '수식 · 명사화 · 수수 · 수동 · 사역 · 경어', ids: GRAMMAR_LESSONS.filter((l) => l.ch === 'ch1').map((l) => l.id) },
+  ...GRAMMAR_GROUPS.map((g) => ({ id: `n3:${g.id}`, title: `N3 · ${g.title}`, sub: g.sub, ids: GRAMMAR_LESSONS.filter((l) => l.ch === 'ch2' && l.group === g.id).map((l) => l.id) })),
+].filter((s) => s.ids.length);
+export const COURSE = SECTIONS.flatMap((s) => s.ids);
+const SECTION_OF = new Map(SECTIONS.flatMap((s) => s.ids.map((id) => [id, s])));
+const LESSON = new Map([...BASICS, ...GRAMMAR_LESSONS].map((l) => [l.id, l]));
+export const lectureById = (id) => LESSON.get(id) || null;
+export const sectionOf = (id) => SECTION_OF.get(id) || null;
+
+/* ── 문제 ── 기초는 문장 틀로(사전 전체 · 고정 씨앗), 나머지는 N3 자료 그대로 */
+const BASIC_QUIZ = new Map();
+let allKnown = null;
+const BASIC_SIZE = 4;
+function basicQuiz(gid) {
+  if (BASIC_QUIZ.has(gid)) return BASIC_QUIZ.get(gid);
+  if (!allKnown) {
+    allKnown = {};
+    for (const w of ALL_WORDS) if (!w.grammar) allKnown[w.id] = { lastSeen: '2026-01-01', level: 2, box: BOX.KNOWN, fx: { mean: { lv: 2 } } };
+  }
+  const ctx = makeCtx({ words: ALL_WORDS, review: allKnown, today: '2026-01-01', seed: `lecture|${gid}`, prepMax: 0 });
+  const raw = makeQuestions(gid, ctx, BASIC_SIZE * 2, ['choice', 'choice', 'pick', 'choice']).filter((q) => q.options?.length >= 2);
+  const ref = basicId(gid);
+  const out = raw.slice(0, BASIC_SIZE).map((q, i) => ({
+    id: `q:b-${gid}-${i}`, ref, refTitle: LESSON.get(ref)?.title, kind: 'grammar', cat: 'grammar', d: 1,
+    q: q.kind === 'pick' ? `「${q.ko}」를 일본어로 하면?` : q.text,
+    ko: q.kind === 'pick' ? '' : q.ko,
+    options: q.options, answer: q.answer, why: q.why || {}, expl: q.expl || '',
+  }));
+  BASIC_QUIZ.set(gid, out);
+  return out;
+}
+const N3Q = new Map();
+for (const q of GRAMMAR_QUESTIONS) { const list = N3Q.get(q.ref) || []; list.push(q); N3Q.set(q.ref, list); }
+export function lectureQuestions(id) {
+  const gid = gidOfBasic(id);
+  return gid ? basicQuiz(gid) : (N3Q.get(id) || []);
+}
+
+/* ── 상태 ── 문법 지도 · 목록 · 다음 강의가 같은 셈을 쓴다
+ *   fresh 아직 · skip 진단으로 확인됨 · learning 들었는데 아직 맞힌 날이 없음 · review1/2 날짜를 두고 맞힘 · master 익숙함
+ *   weak  들었는데 마지막 판정이 몰라요 · 애매해요이거나, 오답 노트에 남은 문제가 있다(덧칠) */
+export function lectureStatus(id, { review = {}, n3 = null, gu = null, today = todayKey() } = {}) {
+  const st = review?.[id] || null;
+  const gid = gidOfBasic(id);
+  const done = Boolean(n3?.lessons?.[id]?.done) || Boolean(st?.lastSeen);
+  const guSt = gid ? statusOf(gu, gid, today) : null;
+  const skipped = !done && (Boolean(n3?.skip?.[id]) || (gid && (gu?.place?.res?.[gid] === 1 || (guSt?.level || 0) >= 1)));
+  const wrongLeft = Object.values(n3?.wrong || {}).some((w) => w?.ref === id);
+  const weak = (done && st && st.box > BOX.NEW && st.box < BOX.KNOWN) || wrongLeft || Boolean(guSt?.weak);
+  let state = 'fresh';
+  if (skipped) state = 'skip';
+  else if (done) {
+    const lv = st?.level || 0;
+    state = st && isMastered(st) ? 'master' : lv >= 2 ? 'review2' : lv >= 1 ? 'review1' : 'learning';
+  }
+  return { id, state, done, skipped, weak, due: Boolean(done && st?.due && st.due <= today), dueOn: st?.due || null };
+}
+
+/* 다음에 들을 강의 — 커리큘럼 차례에서 아직 안 듣고 진단으로 건너뛰지도 않은 첫 강의 */
+export function nextLecture(ctx) {
+  return COURSE.find((id) => { const s = lectureStatus(id, ctx); return !s.done && !s.skipped; }) || null;
+}
+
+/* 오늘 다시 볼 강의 — 들은 강의 중 복습일이 됐거나 약한 것. 문법마다 두 문제(오답 노트에 남은 문제 먼저), 많아야 REVIEW_MAX */
+export const REVIEW_LECTURES = 3;
+export const REVIEW_PER = 2;
+export function dueLectures(ctx) {
+  return COURSE.map((id) => lectureStatus(id, ctx)).filter((s) => s.done && (s.due || s.weak))
+    .sort((a, b) => Number(b.weak) - Number(a.weak) || String(a.dueOn || '').localeCompare(String(b.dueOn || '')))
+    .map((s) => s.id);
+}
+export function reviewQuestions(ids, { n3 = null, rnd = Math.random } = {}) {
+  const out = [];
+  for (const id of ids.slice(0, REVIEW_LECTURES)) {
+    const qs = lectureQuestions(id);
+    const wrong = qs.filter((q) => n3?.wrong?.[q.id]);
+    const rest = qs.filter((q) => !n3?.wrong?.[q.id]).map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    out.push(...[...wrong, ...rest].slice(0, REVIEW_PER));
+  }
+  return out;
+}
+
+/* 판정 — 맞힌 비율로(N3 코스와 같은 셈) */
+export function verdictOf(right, total) {
+  if (total <= 0) return null;
+  if (right >= total) return 'known';
+  if (right * 2 >= total) return 'vague';
+  return 'unknown';
+}
+
+/* ── 문법 지도 ── 묶음마다 칸, 칸 색은 상태(단어 지도와 같은 단계 색) */
+export const LECTURE_STATES = [
+  { id: 'fresh', label: '아직' },
+  { id: 'skip', label: '진단으로 확인' },
+  { id: 'learning', label: '들음' },
+  { id: 'review1', label: '확인 1' },
+  { id: 'review2', label: '확인 2+' },
+  { id: 'master', label: '익숙함' },
+];
+export function lectureMap(ctx) {
+  return SECTIONS.map((s) => {
+    const cells = s.ids.map((id) => {
+      const l = LESSON.get(id);
+      return { ...lectureStatus(id, ctx), title: l?.title || id, short: shortTitle(l) };
+    });
+    const count = (k) => cells.filter((c) => c.state === k).length;
+    return { id: s.id, title: s.title, sub: s.sub, cells, done: cells.filter((c) => c.done || c.skipped).length, weak: cells.filter((c) => c.weak).length, count };
+  });
+}
+/* 칸에 적을 짧은 이름 — 「～ため(に) (원인)」 → 「ため(に)」, 「동사 활용 — 1·2·3그룹과 ます형」 → 「동사 활용」 */
+export function shortTitle(l) {
+  if (!l) return '';
+  if (l.short) return l.short;
+  const t = String(l.title || '').split(/\s[—-]\s/)[0].replace(/^～/, '').replace(/\s*\((?:[^)]*)\)\s*$/, '').trim();
+  return t.length > 14 ? `${t.slice(0, 13)}…` : t;
+}
+
+/* 요약 — 오늘 화면 · 목록 머리 */
+export function courseSummary(ctx) {
+  const all = COURSE.map((id) => lectureStatus(id, ctx));
+  const next = nextLecture(ctx);
+  return {
+    total: all.length,
+    done: all.filter((s) => s.done).length,
+    skipped: all.filter((s) => s.skipped).length,
+    weak: all.filter((s) => s.weak).length,
+    due: dueLectures(ctx).length,
+    next, nextTitle: next ? LESSON.get(next)?.title : null, nextSection: next ? SECTION_OF.get(next)?.title : null,
+  };
+}

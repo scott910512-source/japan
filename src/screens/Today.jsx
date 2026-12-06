@@ -40,7 +40,7 @@ const readyShown = (s) => {
 export default function Today({
   plan, planNow, settings, streak, session, resumeLabel, flowNow = null, sessionStep = null, onAsk = null,
   grammarLeft, grammarNext, onOpenN3, n3, words, review, progress, stats, onOpen, onSettings, onAttempt, onLearnMistake, homeResetKey,
-  onStartAll, onStartWords, onStartReview, onOpenGrammar, onResume, onOpenReview, onLearnMore, weakQuiz = null, onStartWeakQuiz, streamQuest = null, onStartStreamQuest, randomQuest = null, onStartRandomTest, sentenceQuest = null, onStartSentenceQuest, onSkipSentenceQuest, onUndoSkipSentenceQuest, grammarQuest = null, grammarInfo = null, onStartGrammarQuest, onSkipGrammarQuest, onUndoSkipGrammarQuest, onOpenProgress, wrongCount = 0, onOpenWrong, onStartRegionExam, questSeal = null,
+  onStartAll, onStartWords, onStartReview, onOpenGrammar, onResume, onOpenReview, onLearnMore, weakQuiz = null, onStartWeakQuiz, streamQuest = null, onStartStreamQuest, randomQuest = null, onStartRandomTest, sentenceQuest = null, onStartSentenceQuest, onSkipSentenceQuest, onUndoSkipSentenceQuest, grammarQuest = null, grammarInfo = null, onStartGrammarQuest, onSkipGrammarQuest, onUndoSkipGrammarQuest, lectureQuest = null, lectureInfo = null, onStartLecture, onSkipLecture, onUndoSkipLecture, onOpenProgress, wrongCount = 0, onOpenWrong, onStartRegionExam, questSeal = null,
 }) {
   const today = todayKey();
 
@@ -101,6 +101,15 @@ export default function Today({
       note: backRow.complete ? `오늘 복습을 모두 마쳤어요${backCarried > 0 ? ` · 못 외운 ${backCarried}개는 내일 다시` : ''}${backRow.extraTotal > backRow.extraDone ? ` · 더 할 수 있는 복습 ${backRow.extraTotal - backRow.extraDone}개` : ''}` : `남은 ${backLeft}개 · 복습 ${(lanes.review?.assigned || 0) - (lanes.review?.done || 0)} · 약점 ${(lanes.weak?.assigned || 0) - (lanes.weak?.done || 0)}`,
       done: backRow.done, total: backRow.total, icon: <IconRepeat />, onClick: onStartReview,
     },
+    /* ★ 오늘의 문법 강의 ★ 복습 바로 다음 — 복습할 문법 문제 몇 개 → 새 강의 하나(설명 · 예문 · 비교 · 회화 · 문제) */
+    lectureQuest && !lectureQuest.skipped && {
+      key: 'lecture', title: '오늘의 문법 강의',
+      note: lectureQuest.complete
+        ? `오늘 강의를 마쳤어요${lectureInfo?.nextTitle ? ` · 다음 「${lectureInfo.nextTitle}」` : ''}`
+        : [lectureInfo?.due ? `복습 문법 ${Math.min(3, lectureInfo.due)}개` : '', lectureInfo?.nextTitle ? `새 강의 「${lectureInfo.nextTitle}」` : '', lectureInfo?.nextSection || ''].filter(Boolean).join(' · ') || '설명 → 예문 → 문제로 문법 하나',
+      done: lectureQuest.done, total: lectureQuest.total, icon: <IconBook />, onClick: onStartLecture,
+      onSkip: onSkipLecture,
+    },
     /* ★ 약점 퀴즈 ★ 약한 낱말 다섯 문제. 약점이 하나도 없고 오늘 푼 것도 없으면 줄이 안 뜬다 */
     weakQuiz && weakQuiz.total > 0 && {
       key: 'weakquiz', title: '약점 퀴즈',
@@ -151,6 +160,7 @@ export default function Today({
     if (k === 'review') return `복습 ${backLeft}개 · 약 ${ctaMinutes}분`;
     /* 첫 줄이 「다음: 쭉 퀴즈」면 둘째 줄에서 이름을 또 말하지 않는다 */
     const named = (detail) => (started ? detail : `${flowNow.label} · ${detail}`);
+    if (k === 'lecture') return named(lectureInfo?.nextTitle ? `새 강의 「${lectureInfo.nextTitle}」` : '설명 → 예문 → 문제로 문법 하나');
     if (k === 'weakquiz') return named(`약한 낱말 ${Math.max(0, (weakQuiz?.total || 0) - (weakQuiz?.done || 0))}문제`);
     if (k === 'stream') return named(`외운 것을 이어서 ${Math.max(0, (streamQuest?.total || 0) - (streamQuest?.done || 0))}문제`);
     if (k === 'fresh') return named(freshMix);
@@ -274,6 +284,9 @@ export default function Today({
               );
             })}
           </div>
+          {lectureQuest?.skipped && (
+            <p className="tdq-skipped" data-skip="lecture">문법 강의는 오늘 건너뛰었어요. <button type="button" className="tdq-undo" onClick={onUndoSkipLecture}>되돌리기</button></p>
+          )}
           {grammarQuest?.skipped && (
             <p className="tdq-skipped" data-skip="grammaruse">문법 활용은 오늘 건너뛰었어요. <button type="button" className="tdq-undo" onClick={onUndoSkipGrammarQuest}>되돌리기</button></p>
           )}
