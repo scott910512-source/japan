@@ -4,6 +4,7 @@ import { todayKey } from '../lib/review.js';
 
 const GrammarUse = lazy(() => import('./GrammarUse.jsx'));
 const GrammarLecture = lazy(() => import('./GrammarLecture.jsx'));
+const GrammarDrill = lazy(() => import('./GrammarDrill.jsx'));
 import { useLecture } from '../hooks/useLecture.js';
 import Grammar from './Grammar.jsx';
 import GrammarMap from '../components/GrammarMap.jsx';
@@ -40,6 +41,7 @@ export default function GrammarHub({
 }) {
   const [tab, setTab] = useState('lecture');
   const [lecId, setLecId] = useState(initialLecture);   // undefined = 목록, null = 오늘의 강의, 문자열 = 그 강의
+  const [drill, setDrill] = useState(false);             // 문법 문제 풀이
   const [useGid, setUseGid] = useState(undefined);   // undefined = 목록, null = 오늘 세트, 문자열 = 그 문법
 
   return (
@@ -58,8 +60,14 @@ export default function GrammarHub({
           매번 셋 다 들어가 보게 된다. */}
       <p className="set-note gm-note">{TABS.find((t) => t.id === tab)?.sub}</p>
 
-      {tab === 'lecture' && (lecId === undefined ? (
-        <LectureList review={review} progress={progress} onStart={setLecId} />
+      {tab === 'lecture' && drill && (
+        <Suspense fallback={<p className="set-note">불러오는 중…</p>}>
+          <GrammarDrill words={words} review={review} progress={progress} setProgress={setProgress} applyVerdicts={applyVerdicts} onAttempt={onAttempt} settings={settings}
+            onLecture={(id) => { setDrill(false); setLecId(id); }} onExit={() => setDrill(false)} />
+        </Suspense>
+      )}
+      {tab === 'lecture' && !drill && (lecId === undefined ? (
+        <LectureList review={review} progress={progress} onStart={setLecId} onDrill={() => setDrill(true)} />
       ) : (
         <Suspense fallback={<p className="set-note">불러오는 중…</p>}>
           <GrammarLecture key={lecId || 'today'} embedded review={review} progress={progress} lessonId={lecId} settings={settings}
@@ -118,7 +126,7 @@ function UseList({ gu, onPick }) {
 
 /* 강의 탭의 목록 — 오늘의 강의 · 문법 지도(강의 칸) · 묶음마다 강의 줄. 누르면 그 강의 */
 const STATE_KO = { fresh: '아직', skip: '진단으로 확인', learning: '들음', review1: '확인 1', review2: '확인 2+', master: '익숙함' };
-function LectureList({ review, progress, onStart }) {
+function LectureList({ review, progress, onStart, onDrill }) {
   const lec = useLecture({ review, progress, map: true });
   const [open, setOpen] = useState(null);
   const nextSec = lec?.sections?.find((s) => s.cells.some((c) => c.id === lec.next))?.id;
@@ -127,6 +135,8 @@ function LectureList({ review, progress, onStart }) {
       <button className="submit-btn lec-today" onClick={() => onStart(null)}>
         오늘의 강의{lec?.nextTitle ? ` · 「${lec.nextTitle}」` : ''}
       </button>
+      {/* 강의를 다시 듣지 않고 문제만 많이 — 기초 · N4 · N3 · 부사, 20문제씩 */}
+      <button className="ghost-btn lec-drill" onClick={onDrill}>문법 문제 풀이 · 20문제씩 계속</button>
       <GrammarMap review={review} progress={progress} only="lecture" onLecture={(id) => onStart(id)} />
       {!lec?.sections ? <p className="set-note">강의 목록을 불러오는 중…</p> : lec.sections.map((s) => (
         <details key={s.id} className="lecsec" data-sec={s.id} open={(open ?? nextSec) === s.id}

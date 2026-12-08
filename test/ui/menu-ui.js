@@ -86,8 +86,8 @@ async function boot(browser, settings = {}) {
   await page.waitForTimeout(500);
 
   await openMenu(page, '퀴즈');
-  ok('퀴즈 화면: 일곱 줄(단어 시험 · 짝 맞추기 · 부사 연습 · 동사 활용 · 쭉 퀴즈 · 문장 만들기 · 상황 대화)',
-    (await page.locator('.pr-row b').allTextContents()).join() === '단어 시험,짝 맞추기,부사 연습,동사 활용,쭉 퀴즈,문장 만들기,상황 대화',
+  ok('퀴즈 화면: 여덟 줄(단어 시험 · 짝 맞추기 · 부사 연습 · 문법 문제 풀이 · 동사 활용 · 쭉 퀴즈 · 문장 만들기 · 상황 대화)',
+    (await page.locator('.pr-row b').allTextContents()).join() === '단어 시험,짝 맞추기,부사 연습,문법 문제 풀이,동사 활용,쭉 퀴즈,문장 만들기,상황 대화',
     (await page.locator('.pr-row b').allTextContents()).join());
   ok('제목이 퀴즈', (await page.locator('.subscreen.open .sub-title').innerText()).includes('퀴즈'));
   await page.locator('.pr-row[data-menu="quiz"]').click();
@@ -96,7 +96,7 @@ async function boot(browser, settings = {}) {
   await page.locator('.subscreen .sub-back').first().click();
   await page.waitForTimeout(600);
   ok('★ 뒤로 가면 퀴즈 화면으로 돌아온다 ★',
-    await page.locator('.pr-row').count() === 7 && (await page.locator('.sub-title').innerText()).includes('퀴즈'),
+    await page.locator('.pr-row').count() === 8 && (await page.locator('.sub-title').innerText()).includes('퀴즈'),
     await page.locator('.sub-title').innerText());
   await page.locator('.subscreen .sub-back').first().click();
   await page.waitForTimeout(600);
@@ -108,7 +108,7 @@ async function boot(browser, settings = {}) {
   await page.goBack();
   await page.waitForTimeout(700);
   ok('★ 기기 뒤로가기: 짝 맞추기 → 퀴즈 화면 ★',
-    await page.locator('.pr-row').count() === 7 && (await page.locator('.sub-title').innerText()).includes('퀴즈'),
+    await page.locator('.pr-row').count() === 8 && (await page.locator('.sub-title').innerText()).includes('퀴즈'),
     page.url());
   await page.goBack();
   await page.waitForTimeout(700);

@@ -11,6 +11,8 @@ import { practiceOf } from '../lib/menu.js';
  * id가 drill인 것은 처음 이름(실전 연습 허브)을 그대로 둔 것이다 — 바꾸면 이 화면을 가리키던 곳이
  * 같이 깨진다. */
 const EXTRA = {
+  /* 문법 문제 풀이 — 강의 · 부사 문제를 범위별 20문제씩(screens/GrammarDrill.jsx). 메뉴 칸이 아니라 여기와 문법 강의 탭에서 연다 */
+  grammardrill: { label: '문법 문제 풀이', sub: '기초 · N4 · N3 · 부사 — 20문제씩, 약한 문제 먼저' },
   stream: { label: '쭉 퀴즈', sub: '외운 것을 끊지 않고 이어서 평가해요. 약한 것이 더 자주 나와요' },
   compose: { label: '문장 만들기', sub: '조립, 빈칸, 쓰기로 문장을 직접 만들고 AI가 고쳐 줘요' },
 };
@@ -22,7 +24,7 @@ export default function DrillHub({ settings, onOpen }) {
   /* 단어 → 문법 → 실전 차례. 꺼 둔 것은 빠진다 */
   const order = [
     ['단어', ['quiz', 'match', 'adverb']],
-    ['문법', ['conjugate']],
+    ['문법', ['grammardrill', 'conjugate']],
     ['실전', ['stream', 'compose', 'rpg']],
   ];
   const label = (id) => byId[id] || (EXTRA[id] ? { id, ...EXTRA[id] } : null);

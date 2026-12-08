@@ -69,4 +69,29 @@ check('★ 오늘 퀘스트: 강의 하나면 끝 · 건너뛰기 · 두 기기 
 check('판정: 다 맞음 알아요 · 반 이상 애매해요 · 그 밖 몰라요', () => {
   assert.equal(C.verdictOf(4, 4), 'known'); assert.equal(C.verdictOf(2, 4), 'vague'); assert.equal(C.verdictOf(1, 4), 'unknown');
 });
+check('★ 문법 문제 풀이: 범위마다 문제 은행 ★', () => {
+  const n = Object.fromEntries(C.DRILL_SCOPES.map((s) => [s.id, C.drillPool(s.id).length]));
+  assert.equal(n.basic, 96); assert.ok(n.n4 >= 50 && n.n3 >= 300 && n.adverb >= 20);
+  assert.equal(n.all, n.basic + n.n4 + n.n3 + n.adverb);
+  assert.ok(C.drillPool('adverb').every((q) => q.adverb && q.options.includes(q.answer)));
+});
+check('★ 20문제 · 한 판 안에서 겹치지 않음 · 다 돌면 처음부터 ★', () => {
+  let seen = [];
+  const a = C.buildDrill({ scope: 'basic', exclude: seen });
+  assert.equal(a.questions.length, 20); assert.equal(new Set(a.questions.map((q) => q.id)).size, 20);
+  seen = a.questions.map((q) => q.id);
+  const b = C.buildDrill({ scope: 'basic', exclude: seen });
+  assert.ok(b.questions.every((q) => !seen.includes(q.id)));
+  const all = C.drillPool('basic').map((q) => q.id);
+  const c = C.buildDrill({ scope: 'basic', exclude: all.slice(0, 90) });
+  assert.equal(c.restarted, true); assert.equal(c.questions.length, 20);
+});
+check('★ 오답 노트에 남은 문제 · 약한 강의가 먼저 ★', () => {
+  const n3 = { wrong: { 'q:ni-de-1': { c: 1, ref: 'g:ni-de' } }, lessons: {} };
+  for (let i = 0; i < 10; i += 1) assert.ok(C.buildDrill({ scope: 'n4', n3, size: 10 }).questions.some((q) => q.id === 'q:ni-de-1'), '오답 문제가 빠졌다');
+  const many = { wrong: Object.fromEntries(C.drillPool('n4').slice(0, 30).map((q) => [q.id, { c: 1, ref: q.ref }])) };
+  const d = C.buildDrill({ scope: 'n4', n3: many });
+  const w = d.questions.filter((q) => many.wrong[q.id]).length;
+  assert.ok(w >= 12 && w < 20, `오답 ${w}개 — 적어도 12개는 오답, 새 문제도 섞인다`);
+});
 console.log(`통과 ${pass} / 실패 0`);

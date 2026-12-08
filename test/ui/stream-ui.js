@@ -64,7 +64,7 @@ const countsOf = async (page) => Object.fromEntries(await page.locator('.st-coun
   page.on('pageerror', (e) => errors.push(e.message));
   await openQuizHub(page);
   ok('복습&내기록의 퀴즈가 허브를 연다', await page.locator('.drillhub').count() === 1);
-  ok('허브에 퀴즈 일곱: 단어 시험 · 짝 맞추기 · 부사 연습 · 동사 활용 · 쭉 퀴즈 · 문장 만들기 · 상황 대화', (await page.locator('.drillhub .pr-row b').allTextContents()).join() === '단어 시험,짝 맞추기,부사 연습,동사 활용,쭉 퀴즈,문장 만들기,상황 대화');
+  ok('허브에 퀴즈 여덟: 단어 시험 · 짝 맞추기 · 부사 연습 · 문법 문제 풀이 · 동사 활용 · 쭉 퀴즈 · 문장 만들기 · 상황 대화', (await page.locator('.drillhub .pr-row b').allTextContents()).join() === '단어 시험,짝 맞추기,부사 연습,문법 문제 풀이,동사 활용,쭉 퀴즈,문장 만들기,상황 대화');
   ok('★ 목표 레벨이 N3로 보인다(기본) ★', (await page.locator('.dh-goal b').innerText()) === 'N3');
   await page.locator('.pr-row[data-menu="stream"]').click();
   await page.waitForTimeout(900);

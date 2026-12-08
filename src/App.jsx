@@ -61,6 +61,7 @@ const SUB_TITLES = {
   grammaruse: '외운 단어로 문법 활용',
   asklog: '곤에게 물어본 것',
   lecture: '오늘의 문법 강의',
+  grammardrill: '문법 문제 풀이',
   speak: '말하기 연습',
   repeat: '전체 복습 · 회독 학습',
   adverb: '부사 연습',
@@ -1135,6 +1136,7 @@ export default function App() {
                 composeNext={flowAfter('sentence')}
                 lectureId={lectureId}
                 lectureNext={flowAfter('lecture')}
+                onOpenLecture={(id) => startLecture(id)}
                 grammarUseGid={grammarUseGid}
                 grammarNext={flowAfter('grammar')}
                 onGrammarRecord={onGrammarRecord}
