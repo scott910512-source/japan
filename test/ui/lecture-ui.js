@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { ALL_WORDS } from '../../src/data/allWords.js';
 import { todayKey, addDays } from '../../src/lib/review.js';
-import { COURSE, lectureQuestions } from '../../src/lib/grammarCourse.js';
+import { COURSE, lectureQuestions, drillPool } from '../../src/lib/grammarCourse.js';
 import { goTab, openMenu } from './_nav.js';
 import { allFacets } from './_seed.js';
 
@@ -15,7 +15,7 @@ let pass = 0; let fail = 0;
 const ok = (l, c, e) => { if (c) { pass++; console.log('  ✓', l, e !== undefined ? `— ${e}` : ''); } else { fail++; console.log('  ✗', l, e !== undefined ? `— ${e}` : ''); } };
 
 const today = todayKey();
-const ANSWER = new Map(COURSE.flatMap((id) => lectureQuestions(id).map((q) => [q.id, q.answer])));
+const ANSWER = new Map([...COURSE.flatMap((id) => lectureQuestions(id).map((q) => [q.id, q.answer])), ...drillPool('adverb').map((q) => [q.id, q.answer])]);
 const known = allFacets({ lastSeen: addDays(today, -9), seenAt: 1, level: 2, box: 3, rounds: 3, streak: 1, wrongCount: 0, vagueCount: 0, due: addDays(today, 30) });
 const N5 = ALL_WORDS.filter((w) => !w.grammar && w.level === 'N5');
 const BASE_REVIEW = Object.fromEntries(N5.slice(0, 200).map((w) => [w.id, known]));
@@ -159,6 +159,46 @@ async function nextLessonStep(page) {
     await m.locator('.gmap-tabs [data-tab="lecture"]').waitFor({ timeout: 10000 });
     ok('★ 내 학습의 문법 지도도 「강의」 탭이 먼저 ★', (await m.locator('.gmap-tabs .chip.active').getAttribute('data-tab')) === 'lecture' && await m.locator('.lmap-cell').count() === 147);
     ok('가로로 넘치지 않는다', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+
+  console.log('\n[ 문법 문제 풀이 — 범위별 20문제씩 · 다음 판 · 틀린 강의로 ]');
+  {
+    const { page, ctx } = await boot(browser);
+    await openMenu(page, '문법');
+    await page.locator('.lec-drill').click();
+    await page.locator('.gdrill[data-phase="pick"]').waitFor({ timeout: 10000 });
+    ok('★ 범위 다섯: 기초 · N4 핵심 · N3 · 부사 · 전체 ★', await page.locator('.gdrill-scope').count() === 5 && (await page.locator('.gdrill-scope[data-scope="basic"]').innerText()).includes('96문제'));
+    await page.locator('.gdrill-scope[data-scope="basic"]').click();
+    await page.locator('.n3-quiz').waitFor();
+    const r1 = await solve(page, { wrong: true });
+    ok('★ 20문제 · 기초 강의 문제만 ★', r1.length === 20 && r1.every((id) => id.startsWith('q:b-')), `${r1.length}`);
+    ok('끝 화면에 틀린 문법 강의로 가는 단추', await page.locator('.gdrill-lec').count() >= 1);
+    await page.locator('.n3-done').click(); await page.waitForTimeout(300);
+    const r2 = await solve(page);
+    ok('★ 「다음 20문제」 — 앞 판과 겹치지 않는다 ★', r2.length === 20 && r2.every((id) => !r1.includes(id)));
+    const att = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('jp_manabu_progress_v1')).mistakes || {}));
+    ok('틀린 문제는 오답노트에', att.filter((k) => k.startsWith('lecture:q:b-')).length >= 15, String(att.length));
+    const rv = await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_review_v1')));
+    ok('★ 안 들은 강의는 「들음」으로 안 바뀐다(강의 차례 그대로) ★', !rv['g:b-tai']?.lastSeen && !rv['g:b-o']?.lastSeen);
+    await page.locator('.gdrill-scope-back').click(); await page.waitForTimeout(200);
+    await page.locator('.gdrill-scope[data-scope="adverb"]').click();
+    await page.locator('.n3-quiz').waitFor();
+    const r3 = await solve(page, { wrong: true });
+    ok('★ 부사 범위 — 부사 연습 문제 ★', r3.length === 20 && r3.every((id) => id.startsWith('adv:')));
+    await page.locator('.gdrill-lec').first().click().catch(() => {});
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+  {
+    const { page, ctx } = await boot(browser);
+    await goTab(page, '내 학습');
+    await page.locator('.me-row[data-row="quiz"]').click(); await page.waitForTimeout(500);
+    ok('★ 복습&내기록 › 퀴즈에도 「문법 문제 풀이」 ★', await page.locator('.drillhub .pr-row[data-menu="grammardrill"]').count() === 1);
+    await page.locator('.drillhub .pr-row[data-menu="grammardrill"]').click();
+    await page.locator('.gdrill').waitFor({ timeout: 10000 });
+    ok('누르면 범위 고르기', await page.locator('.gdrill-scope').count() === 5);
     ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
     await ctx.close();
   }

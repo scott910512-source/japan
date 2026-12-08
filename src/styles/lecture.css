@@ -35,3 +35,11 @@
 .wm-cell.s-review1 { background: color-mix(in srgb, var(--kon) 45%, var(--surface)); box-shadow: none; }
 .wm-cell.s-review2 { background: color-mix(in srgb, var(--kon) 70%, var(--surface)); box-shadow: none; }
 .wm-cell.s-master { background: var(--kon); box-shadow: none; }
+/* 문법 문제 풀이 — screens/GrammarDrill.jsx */
+.gdrill { display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px; }
+.gdrill-scopes { display: flex; flex-direction: column; gap: 8px; }
+.gdrill-scope { display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+.gdrill-scope .lec-st { color: var(--kon); }
+.gdrill-after { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.gdrill-after .lec-tags { align-items: center; }
+.lec-drill { width: 100%; }

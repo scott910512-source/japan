@@ -21,6 +21,7 @@ import { GRAMMAR_POINTS } from '../data/grammar-points.js';
 import { ALL_WORDS } from '../data/allWords.js';
 import { makeCtx, makeQuestions, statusOf } from './grammarUse.js';
 import { BOX, isMastered, todayKey } from './review.js';
+import { ALL_ADVERB_ITEMS } from './adverb.js';
 
 export const LECTURE_PREFIX = 'g:b-';
 export const basicId = (gid) => `${LECTURE_PREFIX}${gid}`;
@@ -184,4 +185,57 @@ export function courseSummary(ctx) {
     due: dueLectures(ctx).length,
     next, nextTitle: next ? LESSON.get(next)?.title : null, nextSection: next ? SECTION_OF.get(next)?.title : null,
   };
+}
+
+/* ═══════════ 문법 문제 풀이 ═══════════ (2026-12-08)
+ * 강의를 다시 듣지 않고 문제만 많이 푼다. 범위(기초 · N4 핵심 · N3 · 부사 · 전체)에서 20문제씩, 다 풀면 다음 20문제.
+ * 고르는 순서(무게): 오답 노트에 남은 문제 > 약한 강의 > 복습일이 된 강의 > 그 밖. 한 판에서 이미 낸 문제는 다시 안 낸다
+ * (범위의 문제를 다 냈으면 처음부터 다시). 부사는 「부사 연습」(lib/adverb.js)의 문제를 그대로 쓴다. */
+
+export const DRILL_SIZE = 20;
+const N3_SECTIONS = SECTIONS.filter((s) => s.id === 'ch1' || s.id.startsWith('n3:')).map((s) => s.id);
+export const DRILL_SCOPES = [
+  { id: 'basic', label: '기초 (N5)', sections: ['basic'] },
+  { id: 'n4', label: 'N4 핵심', sections: ['ch0'] },
+  { id: 'n3', label: 'N3', sections: N3_SECTIONS },
+  { id: 'adverb', label: '부사', sections: [], adverb: true },
+  { id: 'all', label: '전체', sections: SECTIONS.map((s) => s.id), adverb: true },
+];
+const ADVERB_QS = ALL_ADVERB_ITEMS.map((it) => ({
+  id: `adv:${it.id}`, q: it.jp, ko: it.ko, options: it.options, answer: it.answer, why: it.why || {}, expl: it.note || '',
+  ref: null, adverb: it.answer, kind: 'grammar', cat: 'adverb', refTitle: '부사',
+}));
+export function drillPool(scopeId) {
+  const sc = DRILL_SCOPES.find((s) => s.id === scopeId) || DRILL_SCOPES[0];
+  const ids = SECTIONS.filter((s) => sc.sections.includes(s.id)).flatMap((s) => s.ids);
+  return [...ids.flatMap((id) => lectureQuestions(id)), ...(sc.adverb ? ADVERB_QS : [])];
+}
+/* 범위마다 문제 수 · 약한 문제 수 — 고르는 화면 */
+export function drillCounts(ctx) {
+  return DRILL_SCOPES.map((sc) => {
+    const pool = drillPool(sc.id);
+    const weak = pool.filter((q) => ctx?.n3?.wrong?.[q.id] || (q.ref && lectureStatus(q.ref, ctx).weak)).length;
+    return { id: sc.id, label: sc.label, total: pool.length, weak };
+  });
+}
+export function buildDrill({ scope = 'basic', exclude = [], size = DRILL_SIZE, rnd = Math.random, ...ctx } = {}) {
+  let pool = drillPool(scope);
+  const skip = new Set(exclude);
+  const fresh = pool.filter((q) => !skip.has(q.id));
+  const restarted = fresh.length < Math.min(size, pool.length);
+  if (!restarted) pool = fresh;
+  const st = new Map();
+  const weight = (q) => {
+    if (!q.ref) return 2;
+    if (!st.has(q.ref)) st.set(q.ref, lectureStatus(q.ref, ctx));
+    const s = st.get(q.ref);
+    return s.weak ? 5 : s.due ? 3 : s.done ? 2 : 1;
+  };
+  /* ① 오답 노트에 남은 문제는 반드시 먼저(한 판의 60%까지) ② 나머지는 무게를 둔 무작위 — 약한 강의 > 복습일 > 들은 강의 > 안 들은 강의
+     (Efraimidis–Spirakis: 무게가 크면 뽑힐 확률이 크다). 판 안에서 섞는 건 문제 화면이 한다 */
+  const wrongFirst = pool.filter((q) => ctx?.n3?.wrong?.[q.id]).map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, Math.ceil(size * 0.6));
+  const taken = new Set(wrongFirst.map((q) => q.id));
+  const rest = pool.filter((q) => !taken.has(q.id)).map((q) => [Math.pow(rnd(), 1 / weight(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, size - wrongFirst.length).map((x) => x[1]);
+  const picked = [...wrongFirst, ...rest].map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return { questions: picked, restarted, poolSize: drillPool(scope).length };
 }
