@@ -63,7 +63,7 @@ export default function GrammarHub({
       {tab === 'lecture' && drill && (
         <Suspense fallback={<p className="set-note">불러오는 중…</p>}>
           <GrammarDrill words={words} review={review} progress={progress} setProgress={setProgress} applyVerdicts={applyVerdicts} onAttempt={onAttempt} settings={settings}
-            onLecture={(id) => { setDrill(false); setLecId(id); }} onExit={() => setDrill(false)} />
+            onExit={() => setDrill(false)} />
         </Suspense>
       )}
       {tab === 'lecture' && !drill && (lecId === undefined ? (

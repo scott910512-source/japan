@@ -163,31 +163,53 @@ async function nextLessonStep(page) {
     await ctx.close();
   }
 
-  console.log('\n[ 문법 문제 풀이 — 범위별 20문제씩 · 다음 판 · 틀린 강의로 ]');
+  console.log('\n[ 문법 문제 풀이 — 들은 문법만 · 안 들은 건 강의부터 듣고 돌아오기 ]');
   {
-    const { page, ctx } = await boot(browser);
+    /* 문제로만 만나고 틀린 의지형(강의는 안 들음) · 기초는 です · は 진단 확인 + ます 들음 */
+    const rv = { ...BASE_REVIEW, 'g:volitional': { lastSeen: addDays(today, -2), level: 0, box: 1, due: addDays(today, -1), rounds: 1 } };
+    const { page, ctx } = await boot(browser, { review: rv, progress: { n3: { lessons: { 'g:b-masu': { done: true } } } } });
     await openMenu(page, '문법');
     await page.locator('.lec-drill').click();
     await page.locator('.gdrill[data-phase="pick"]').waitFor({ timeout: 10000 });
-    ok('★ 범위 다섯: 기초 · N4 핵심 · N3 · 부사 · 전체 ★', await page.locator('.gdrill-scope').count() === 5 && (await page.locator('.gdrill-scope[data-scope="basic"]').innerText()).includes('96문제'));
+    ok('범위 다섯 · 기초는 「풀 수 있는 문제 12 / 96」(들은 ます + 진단 확인 です · は)', await page.locator('.gdrill-scope').count() === 5 && (await page.locator('.gdrill-scope[data-scope="basic"]').innerText()).includes('12 / 96'), (await page.locator('.gdrill-scope[data-scope="basic"]').innerText()).replace(/\s+/g, ' '));
+    ok('★ 틀렸는데 안 배운 문법(의지형) 강의부터 하자고 맨 위에 ★', (await page.locator('.gdrill-first').innerText()).includes('의지형'));
+    ok('N3는 들은 강의가 없어 「강의부터」', (await page.locator('.gdrill-scope[data-scope="n3"]').innerText()).includes('강의부터'));
     await page.locator('.gdrill-scope[data-scope="basic"]').click();
     await page.locator('.n3-quiz').waitFor();
     const r1 = await solve(page, { wrong: true });
-    ok('★ 20문제 · 기초 강의 문제만 ★', r1.length === 20 && r1.every((id) => id.startsWith('q:b-')), `${r1.length}`);
-    ok('끝 화면에 틀린 문법 강의로 가는 단추', await page.locator('.gdrill-lec').count() >= 1);
-    await page.locator('.n3-done').click(); await page.waitForTimeout(300);
+    ok('★ 들은 문법 문제만(12문제 · 안 들은 기초는 안 나옴) ★', r1.length === 12 && r1.every((id) => /^q:b-(masu|desu|wa)-/.test(id)), r1.join(','));
+    ok('적다는 안내', await page.locator('.gdrill-short').count() === 1);
+    ok('끝 화면: 틀린 강의 다시 듣기 · 다음 강의 듣고 문제 늘리기', await page.locator('.gdrill-lec').count() >= 1 && (await page.locator('.gdrill-morelec').innerText()).includes('を'));
+    await page.locator('.gdrill-morelec').click();
+    await page.locator('.gdrill[data-phase="lecture"]').waitFor({ timeout: 10000 });
+    ok('★ 문제 풀이 안에서 그 강의(を)를 듣는다 ★', (await page.locator('.gdrill').getAttribute('data-lesson')) === 'g:b-o' && await page.locator('.n3-gmeaning').count() === 1);
+    for (let i = 0; i < 3; i += 1) await nextLessonStep(page);
+    await page.locator('.n3-quiz').waitFor();
+    await solve(page);
+    await page.locator('.n3-done').click();
+    await page.locator('.n3-finish-btn').click(); await page.waitForTimeout(400);
+    await page.locator('.lec-next').click(); await page.waitForTimeout(500);
+    await page.locator('.gdrill[data-phase="quiz"] .n3-quiz').waitFor({ timeout: 10000 });
     const r2 = await solve(page);
-    ok('★ 「다음 20문제」 — 앞 판과 겹치지 않는다 ★', r2.length === 20 && r2.every((id) => !r1.includes(id)));
-    const att = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('jp_manabu_progress_v1')).mistakes || {}));
-    ok('틀린 문제는 오답노트에', att.filter((k) => k.startsWith('lecture:q:b-')).length >= 15, String(att.length));
-    const rv = await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_review_v1')));
-    ok('★ 안 들은 강의는 「들음」으로 안 바뀐다(강의 차례 그대로) ★', !rv['g:b-tai']?.lastSeen && !rv['g:b-o']?.lastSeen);
+    ok('★ 「문제 풀이로 돌아가기」 → 방금 들은 を 문제까지 들어온 새 판 ★', r2.some((id) => id.startsWith('q:b-o-')), r2.join(','));
+    const st = await page.evaluate(() => ({ rv: JSON.parse(localStorage.getItem('jp_manabu_review_v1')), p: JSON.parse(localStorage.getItem('jp_manabu_progress_v1')) }));
+    ok('안 들은 강의는 「들음」으로 안 바뀐다', !st.p.n3?.lessons?.['g:b-tai']?.done && !st.rv['g:b-tai']?.lastSeen);
+    ok('오늘의 강의 자리는 그대로(문제 풀이 안의 강의와 따로 적는다)', await page.evaluate(() => localStorage.getItem('jp_lecture_run_v1:g:b-o') === null));
     await page.locator('.gdrill-scope-back').click(); await page.waitForTimeout(200);
     await page.locator('.gdrill-scope[data-scope="adverb"]').click();
     await page.locator('.n3-quiz').waitFor();
     const r3 = await solve(page, { wrong: true });
-    ok('★ 부사 범위 — 부사 연습 문제 ★', r3.length === 20 && r3.every((id) => id.startsWith('adv:')));
-    await page.locator('.gdrill-lec').first().click().catch(() => {});
+    ok('★ 부사 범위 — 부사 연습 문제 20 ★', r3.length === 20 && r3.every((id) => id.startsWith('adv:')));
+    ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
+    await ctx.close();
+  }
+  console.log('\n[ 오늘의 강의 — 문제로만 만난 문법은 복습 대신 강의부터 ]');
+  {
+    const rv = { ...BASE_REVIEW, 'g:volitional': { lastSeen: addDays(today, -2), level: 0, box: 1, due: addDays(today, -1), rounds: 1 } };
+    const { page, ctx } = await boot(browser, { review: rv });
+    await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();
+    await page.locator('.lecture').waitFor({ timeout: 15000 });
+    ok('★ 복습 문제 없이 바로 그 문법(의지형) 강의 ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'lesson' && (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:volitional');
     ok('JS 오류 없음', page.errors.length === 0, page.errors[0]);
     await ctx.close();
   }

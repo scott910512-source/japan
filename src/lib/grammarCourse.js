@@ -97,26 +97,37 @@ export function lectureQuestions(id) {
 /* ── 상태 ── 문법 지도 · 목록 · 다음 강의가 같은 셈을 쓴다
  *   fresh 아직 · skip 진단으로 확인됨 · learning 들었는데 아직 맞힌 날이 없음 · review1/2 날짜를 두고 맞힘 · master 익숙함
  *   weak  들었는데 마지막 판정이 몰라요 · 애매해요이거나, 오답 노트에 남은 문제가 있다(덧칠) */
+/* ★ 「들었다」는 강의를 끝까지 마친 것뿐이다 ★ (2026-12-12) 전에는 회독 기록이 있기만 해도 들은 것으로 쳤다 — N3 코스의 시험 ·
+   복습 · 모의고사 문제를 풀면 그 강의 칸에 판정이 적히기 때문에, 강의는 한 번도 안 듣고 문제로만 만난 문법이 「들음」이 되어
+   복습 문제로 바로 나왔다(문법을 모르는데 문제부터). 이제 progress.n3.lessons의 완료만 「들음」. 문제로만 만난 것은 tested —
+   틀렸으면 약점으로 칠하고 다음 강의 차례에서 앞으로 당긴다(nextLecture). */
 export function lectureStatus(id, { review = {}, n3 = null, gu = null, today = todayKey() } = {}) {
   const st = review?.[id] || null;
   const gid = gidOfBasic(id);
-  const done = Boolean(n3?.lessons?.[id]?.done) || Boolean(st?.lastSeen);
+  const done = Boolean(n3?.lessons?.[id]?.done);
+  const tested = !done && Boolean(st?.lastSeen);
   const guSt = gid ? statusOf(gu, gid, today) : null;
-  const skipped = !done && (Boolean(n3?.skip?.[id]) || (gid && (gu?.place?.res?.[gid] === 1 || (guSt?.level || 0) >= 1)));
+  const skipped = !done && (Boolean(n3?.skip?.[id]) || Boolean(gid && (gu?.place?.res?.[gid] === 1 || (guSt?.level || 0) >= 1)));
   const wrongLeft = Object.values(n3?.wrong || {}).some((w) => w?.ref === id);
-  const weak = (done && st && st.box > BOX.NEW && st.box < BOX.KNOWN) || wrongLeft || Boolean(guSt?.weak);
+  const weak = Boolean(st?.lastSeen && st.box > BOX.NEW && st.box < BOX.KNOWN) || wrongLeft || Boolean(guSt?.weak);
   let state = 'fresh';
   if (skipped) state = 'skip';
   else if (done) {
     const lv = st?.level || 0;
     state = st && isMastered(st) ? 'master' : lv >= 2 ? 'review2' : lv >= 1 ? 'review1' : 'learning';
   }
-  return { id, state, done, skipped, weak, due: Boolean(done && st?.due && st.due <= today), dueOn: st?.due || null };
+  return { id, state, done, tested, skipped, weak, ready: done || skipped, due: Boolean(done && st?.due && st.due <= today), dueOn: st?.due || null };
 }
 
-/* 다음에 들을 강의 — 커리큘럼 차례에서 아직 안 듣고 진단으로 건너뛰지도 않은 첫 강의 */
+/* 다음에 들을 강의 — ① 강의는 안 들었는데 문제로 틀린 문법(모르는 게 확인된 것)을 커리큘럼 차례로 먼저
+   ② 그다음 커리큘럼 차례에서 아직 안 듣고 진단으로 건너뛰지도 않은 첫 강의 */
 export function nextLecture(ctx) {
-  return COURSE.find((id) => { const s = lectureStatus(id, ctx); return !s.done && !s.skipped; }) || null;
+  const all = COURSE.map((id) => lectureStatus(id, ctx));
+  return (all.find((s) => !s.done && s.weak) || all.find((s) => !s.done && !s.skipped))?.id || null;
+}
+/* 아직 안 들은 강의 중 틀린 것 — 문제 풀이 화면이 「강의 먼저」로 내민다 */
+export function unheardWeak(ctx, ids = COURSE) {
+  return ids.filter((id) => { const s = lectureStatus(id, ctx); return !s.done && s.weak; });
 }
 
 /* 오늘 다시 볼 강의 — 들은 강의 중 복습일이 됐거나 약한 것. 문법마다 두 문제(오답 노트에 남은 문제 먼저), 많아야 REVIEW_MAX */
@@ -205,21 +216,47 @@ const ADVERB_QS = ALL_ADVERB_ITEMS.map((it) => ({
   id: `adv:${it.id}`, q: it.jp, ko: it.ko, options: it.options, answer: it.answer, why: it.why || {}, expl: it.note || '',
   ref: null, adverb: it.answer, kind: 'grammar', cat: 'adverb', refTitle: '부사',
 }));
-export function drillPool(scopeId) {
-  const sc = DRILL_SCOPES.find((s) => s.id === scopeId) || DRILL_SCOPES[0];
-  const ids = SECTIONS.filter((s) => sc.sections.includes(s.id)).flatMap((s) => s.ids);
-  return [...ids.flatMap((id) => lectureQuestions(id)), ...(sc.adverb ? ADVERB_QS : [])];
+function scopeOf(scopeId) { return DRILL_SCOPES.find((s) => s.id === scopeId) || DRILL_SCOPES[0]; }
+/* 범위 안의 강의 id — 커리큘럼 차례 */
+export function drillLectures(scopeId) {
+  const sc = scopeOf(scopeId);
+  return SECTIONS.filter((s) => sc.sections.includes(s.id)).flatMap((s) => s.ids);
 }
-/* 범위마다 문제 수 · 약한 문제 수 — 고르는 화면 */
+export function drillPool(scopeId) {
+  return [...drillLectures(scopeId).flatMap((id) => lectureQuestions(id)), ...(scopeOf(scopeId).adverb ? ADVERB_QS : [])];
+}
+/* ★ 강의를 들은(또는 진단으로 확인한) 문법의 문제만 ★ (2026-12-12) — 문법을 모르는 채로 문제부터 풀면 찍기가 된다.
+   안 들은 문법은 「강의 먼저 듣기」로 내밀고, 듣고 나면 그 강의 문제가 이 판에 들어온다 */
+export function readyPool(scopeId, ctx) {
+  const st = new Map();
+  const ready = (ref) => { if (!st.has(ref)) st.set(ref, lectureStatus(ref, ctx).ready); return st.get(ref); };
+  return drillPool(scopeId).filter((q) => !q.ref || ready(q.ref));
+}
+/* 범위에서 다음에 들을 강의 — 문제로 틀렸는데 안 들은 것 먼저, 그다음 커리큘럼 차례 */
+export function nextLectureIn(scopeId, ctx) {
+  const all = drillLectures(scopeId).map((id) => lectureStatus(id, ctx));
+  return (all.find((s) => !s.ready && s.weak) || all.find((s) => !s.ready))?.id || null;
+}
+/* 범위마다 — 풀 수 있는 문제 · 전체 문제 · 안 들은 강의 수 · 약한 문제 · 다음에 들을 강의 */
 export function drillCounts(ctx) {
   return DRILL_SCOPES.map((sc) => {
     const pool = drillPool(sc.id);
-    const weak = pool.filter((q) => ctx?.n3?.wrong?.[q.id] || (q.ref && lectureStatus(q.ref, ctx).weak)).length;
-    return { id: sc.id, label: sc.label, total: pool.length, weak };
+    const ready = readyPool(sc.id, ctx);
+    const lectures = drillLectures(sc.id).map((id) => lectureStatus(id, ctx));
+    const weak = ready.filter((q) => ctx?.n3?.wrong?.[q.id] || (q.ref && lectureStatus(q.ref, ctx).weak)).length;
+    const next = nextLectureIn(sc.id, ctx);
+    return {
+      id: sc.id, label: sc.label, total: pool.length, ready: ready.length, weak,
+      unheard: lectures.filter((s) => !s.ready).length, unheardWeak: lectures.filter((s) => !s.ready && s.weak).length,
+      next, nextTitle: next ? LESSON.get(next)?.title : null,
+    };
   });
 }
 export function buildDrill({ scope = 'basic', exclude = [], size = DRILL_SIZE, rnd = Math.random, ...ctx } = {}) {
-  let pool = drillPool(scope);
+  const full = readyPool(scope, ctx);
+  const next = nextLectureIn(scope, ctx);
+  if (!full.length) return { questions: [], restarted: false, poolSize: 0, needLecture: next };
+  let pool = full;
   const skip = new Set(exclude);
   const fresh = pool.filter((q) => !skip.has(q.id));
   const restarted = fresh.length < Math.min(size, pool.length);
@@ -229,13 +266,13 @@ export function buildDrill({ scope = 'basic', exclude = [], size = DRILL_SIZE, r
     if (!q.ref) return 2;
     if (!st.has(q.ref)) st.set(q.ref, lectureStatus(q.ref, ctx));
     const s = st.get(q.ref);
-    return s.weak ? 5 : s.due ? 3 : s.done ? 2 : 1;
+    return s.weak ? 5 : s.due ? 3 : 2;
   };
-  /* ① 오답 노트에 남은 문제는 반드시 먼저(한 판의 60%까지) ② 나머지는 무게를 둔 무작위 — 약한 강의 > 복습일 > 들은 강의 > 안 들은 강의
+  /* ① 오답 노트에 남은 문제는 반드시 먼저(한 판의 60%까지) ② 나머지는 무게를 둔 무작위 — 약한 강의 > 복습일 > 그 밖
      (Efraimidis–Spirakis: 무게가 크면 뽑힐 확률이 크다). 판 안에서 섞는 건 문제 화면이 한다 */
   const wrongFirst = pool.filter((q) => ctx?.n3?.wrong?.[q.id]).map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, Math.ceil(size * 0.6));
   const taken = new Set(wrongFirst.map((q) => q.id));
   const rest = pool.filter((q) => !taken.has(q.id)).map((q) => [Math.pow(rnd(), 1 / weight(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, size - wrongFirst.length).map((x) => x[1]);
   const picked = [...wrongFirst, ...rest].map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  return { questions: picked, restarted, poolSize: drillPool(scope).length };
+  return { questions: picked, restarted, poolSize: full.length, needLecture: null, nextLecture: next };
 }

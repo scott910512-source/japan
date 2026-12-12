@@ -43,3 +43,6 @@
 .gdrill-after { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .gdrill-after .lec-tags { align-items: center; }
 .lec-drill { width: 100%; }
+.gdrill-scoperow { display: flex; flex-direction: column; gap: 4px; }
+.gdrill-next { align-self: flex-start; }
+.gdrill-first { margin: 0; }
