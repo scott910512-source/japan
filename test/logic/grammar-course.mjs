@@ -75,23 +75,47 @@ check('★ 문법 문제 풀이: 범위마다 문제 은행 ★', () => {
   assert.equal(n.all, n.basic + n.n4 + n.n3 + n.adverb);
   assert.ok(C.drillPool('adverb').every((q) => q.adverb && q.options.includes(q.answer)));
 });
+const ALL_HEARD = { n3: { lessons: Object.fromEntries(C.COURSE.map((id) => [id, { done: true }])), wrong: {} } };
 check('★ 20문제 · 한 판 안에서 겹치지 않음 · 다 돌면 처음부터 ★', () => {
   let seen = [];
-  const a = C.buildDrill({ scope: 'basic', exclude: seen });
+  const a = C.buildDrill({ ...ALL_HEARD, scope: 'basic', exclude: seen });
   assert.equal(a.questions.length, 20); assert.equal(new Set(a.questions.map((q) => q.id)).size, 20);
   seen = a.questions.map((q) => q.id);
-  const b = C.buildDrill({ scope: 'basic', exclude: seen });
+  const b = C.buildDrill({ ...ALL_HEARD, scope: 'basic', exclude: seen });
   assert.ok(b.questions.every((q) => !seen.includes(q.id)));
   const all = C.drillPool('basic').map((q) => q.id);
-  const c = C.buildDrill({ scope: 'basic', exclude: all.slice(0, 90) });
+  const c = C.buildDrill({ ...ALL_HEARD, scope: 'basic', exclude: all.slice(0, 90) });
   assert.equal(c.restarted, true); assert.equal(c.questions.length, 20);
 });
 check('★ 오답 노트에 남은 문제 · 약한 강의가 먼저 ★', () => {
-  const n3 = { wrong: { 'q:ni-de-1': { c: 1, ref: 'g:ni-de' } }, lessons: {} };
+  const n3 = { wrong: { 'q:ni-de-1': { c: 1, ref: 'g:ni-de' } }, lessons: ALL_HEARD.n3.lessons };
   for (let i = 0; i < 10; i += 1) assert.ok(C.buildDrill({ scope: 'n4', n3, size: 10 }).questions.some((q) => q.id === 'q:ni-de-1'), '오답 문제가 빠졌다');
-  const many = { wrong: Object.fromEntries(C.drillPool('n4').slice(0, 30).map((q) => [q.id, { c: 1, ref: q.ref }])) };
+  const many = { lessons: ALL_HEARD.n3.lessons, wrong: Object.fromEntries(C.drillPool('n4').slice(0, 30).map((q) => [q.id, { c: 1, ref: q.ref }])) };
   const d = C.buildDrill({ scope: 'n4', n3: many });
   const w = d.questions.filter((q) => many.wrong[q.id]).length;
   assert.ok(w >= 12 && w < 20, `오답 ${w}개 — 적어도 12개는 오답, 새 문제도 섞인다`);
+});
+check('★ 「들었다」는 강의를 마친 것뿐 — 시험 문제로만 만난 문법은 안 들은 것(틀렸으면 약점) ★', () => {
+  const review = { 'g:volitional': { lastSeen: T, level: 0, box: BOX.UNKNOWN, due: T } };
+  const s = C.lectureStatus('g:volitional', { review, n3: { lessons: {} }, today: T });
+  assert.equal(s.done, false); assert.equal(s.tested, true); assert.equal(s.weak, true); assert.equal(s.ready, false);
+  assert.ok(!C.dueLectures({ review, n3: { lessons: {} }, today: T }).includes('g:volitional'), '안 들은 강의가 복습 문제로 나오면 안 된다');
+});
+check('★ 다음 강의: 문제로 틀렸는데 안 들은 문법이 먼저 ★', () => {
+  const review = { 'g:volitional': { lastSeen: T, level: 0, box: BOX.UNKNOWN, due: T } };
+  assert.equal(C.nextLecture({ review, n3: { lessons: {} }, today: T }), 'g:volitional');
+  assert.equal(C.nextLecture({ review: {}, n3: { lessons: {} }, today: T }), 'g:b-desu');
+});
+check('★ 문제 풀이는 들은(또는 진단으로 확인한) 문법만 · 없으면 강의부터 ★', () => {
+  const ctx = { n3: { lessons: { 'g:b-masu': { done: true } } }, gu: { place: { res: { desu: 1 } } }, today: T };
+  const ready = C.readyPool('basic', ctx);
+  assert.ok(ready.length === 8 && ready.every((q) => ['g:b-masu', 'g:b-desu'].includes(q.ref)), ready.map((q) => q.ref).join());
+  const d = C.buildDrill({ ...ctx, scope: 'basic' });
+  assert.equal(d.questions.length, 8); assert.equal(d.nextLecture, 'g:b-wa');
+  const n3 = C.buildDrill({ ...ctx, scope: 'n3' });
+  assert.equal(n3.questions.length, 0); assert.equal(n3.needLecture, C.drillLectures('n3')[0]);
+  assert.equal(C.readyPool('adverb', {}).length, 20, '부사는 강의가 없어서 늘 풀 수 있다');
+  const c = C.drillCounts(ctx).find((x) => x.id === 'basic');
+  assert.equal(c.ready, 8); assert.equal(c.total, 96); assert.equal(c.unheard, 22);
 });
 console.log(`통과 ${pass} / 실패 0`);

@@ -284,7 +284,7 @@ export default function FeatureScreen({
             {sub === 'grammardrill' && (
               <GrammarDrill
                 words={words} review={review} progress={progress} setProgress={setProgress} applyVerdicts={applyVerdicts} onAttempt={onAttempt}
-                settings={settings} onLecture={onOpenLecture} onExit={onExit}
+                settings={settings} onExit={onExit}
               />
             )}
             {sub === 'asklog' && <AskLog asks={asks} onToast={showToast} signedIn={signedIn} />}

@@ -17,14 +17,16 @@ import '../styles/lecture.css';
  *   3) 끝 — 다음 퀘스트로
  * 기록은 N3 코스와 같은 곳(회독 저장소의 강의 id · progress.n3). 하던 자리는 기기에 남아 새로고침해도 이어진다
  * (강의 안의 단계 · 답은 GrammarLesson이 따로 적는다). */
+/* 오늘의 강의(퀘스트)와 골라 듣는 강의는 자리를 따로 적는다 — 문제 풀이 · 지도에서 강의 하나를 듣고 나와도 오늘의 강의 자리가 지워지지 않게 */
 const RUN_KEY = 'jp_lecture_run_v1';
-const readRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch { return null; } };
-const writeRun = (r) => { try { if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r)); else localStorage.removeItem(RUN_KEY); } catch { /* 못 적어도 강의는 된다 */ } };
+const keyOf = (lessonId) => (lessonId ? `${RUN_KEY}:${lessonId}` : RUN_KEY);
+const readRun = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const writeRun = (k, r) => { try { if (r) localStorage.setItem(k, JSON.stringify(r)); else localStorage.removeItem(k); } catch { /* 못 적어도 강의는 된다 */ } };
 const VERDICT_KO = { known: '알아요', vague: '애매해요', unknown: '몰라요' };
 
 export default function GrammarLecture({
   review = {}, progress, setProgress, applyVerdicts, onAttempt, settings = {}, lessonId = null,
-  next = null, onHome = null, onExit = null, onToast, embedded = false, onOpenMap = null,
+  next = null, onHome = null, onExit = null, onToast, embedded = false, onOpenMap = null, exitLabel = '강의 목록으로',
 }) {
   const today = todayKey();
   const rate = settings?.speechRate;
@@ -32,16 +34,17 @@ export default function GrammarLecture({
   const ctx = { review, n3: progress?.n3 || null, gu: progress?.grammarUse || null, today };
 
   /* 시작할 때 한 번 정한다 — 답을 적을 때마다 기록이 바뀌어도 풀던 문제 · 강의가 바뀌지 않게 */
+  const runKey = keyOf(lessonId);
   const [run, setRun] = useState(() => {
-    const kept = readRun();
+    const kept = readRun(runKey);
     if (kept && kept.day === today && (quest ? kept.quest : kept.lessonId === lessonId) && kept.phase !== 'closed') return kept;
     const id = lessonId || nextLecture(ctx);
     const rq = quest ? reviewQuestions(dueLectures(ctx).filter((x) => x !== id), { n3: ctx.n3 }) : [];
     const r = { day: today, quest, lessonId: id, review: rq.map((q) => [q.ref, q.id]), phase: rq.length ? 'review' : id ? 'lesson' : 'done', result: null, reviewResult: null };
-    writeRun(r);
+    writeRun(runKey, r);
     return r;
   });
-  const save = (r) => { setRun(r); writeRun(r); };
+  const save = (r) => { setRun(r); writeRun(runKey, r); };
   const reviewQs = useMemo(() => run.review.map(([ref, qid]) => lectureQuestions(ref).find((q) => q.id === qid)).filter(Boolean), [run.review]);
   const lesson = run.lessonId ? lectureById(run.lessonId) : null;
   const questionList = useMemo(() => (run.lessonId ? lectureQuestions(run.lessonId) : []), [run.lessonId]);
@@ -87,7 +90,7 @@ export default function GrammarLecture({
     if (quest && !recorded.current) { recorded.current = true; setProgress?.((p) => ({ ...p, quests: noteLecture(p.quests, `review:${today}`, today) })); }
     save({ ...run, phase: 'done' });
   };
-  const close = (go) => { writeRun(null); go?.(); };
+  const close = (go) => { writeRun(runKey, null); go?.(); };
   const nextInfo = run.phase === 'done' ? courseSummary({ ...ctx }) : null;
 
   return (
@@ -130,7 +133,7 @@ export default function GrammarLecture({
             {next && <button className="submit-btn lec-next" onClick={() => close(next.go)}>다음: {next.label}</button>}
             {onOpenMap && <button className="ghost-btn lec-map" onClick={() => close(onOpenMap)}>문법 지도 보기</button>}
             {!embedded && (onHome || onExit) && <button className="ghost-btn lec-home" onClick={() => close(onHome || onExit)}>오늘로</button>}
-            {embedded && onExit && <button className="ghost-btn lec-home" onClick={() => close(onExit)}>강의 목록으로</button>}
+            {embedded && onExit && !next && <button className="ghost-btn lec-home" onClick={() => close(onExit)}>{exitLabel}</button>}
           </div>
         </div>
       )}
