@@ -3,10 +3,11 @@
  *   1. 같은 키를 0.2초 안에 또 누르면 한 번으로 본다 — 「답 보기」(Enter) 바로 뒤의 Enter가 「알아요」로 기록되지 않는다
  *   2. 같은 자리를 0.2초 안에 또 누르면 한 번으로 본다 — 「알아요」를 두 번 눌러 다음 카드까지 넘어가지 않는다
  *      (자동 조작에서는 이 틈이 꺼진다 — 검사는 사람보다 빨리 눌러서다. 여기서만 jp_input_guard = 'on'으로 켜고 본다)
- *   3. 손가락으로 쓰는 기기에서 입력칸 글자는 16px 이상이다 — iOS는 그보다 작으면 초점이 갈 때 화면을 확대한다 */
+ *   3. 다음 문제가 막 뜬 직후(0.45초)의 누름은 버린다 — 손이 한 번 더 내려와 읽지도 않은 문제가 답해지지 않게
+ *   4. 손가락으로 쓰는 기기에서 입력칸 글자는 16px 이상이다 — iOS는 그보다 작으면 초점이 갈 때 화면을 확대한다 */
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { startStudy } from './_nav.js';
+import { startStudy, goTab } from './_nav.js';
 
 const BASE = process.env.APP_URL || 'http://localhost:8932/japan/';
 const LOCAL_CHROME = '/opt/pw-browsers/chromium';
@@ -99,6 +100,29 @@ const reviewCount = (page) => page.evaluate(() => Object.keys(JSON.parse(localSt
     await page.locator('.judge.known').click();
     await page.waitForTimeout(600);
     ok('틈을 두고 누르면 그대로 받는다', await reviewCount(page) === n0 + 2, `${n0} → ${await reviewCount(page)}`);
+    await page.close();
+  }
+
+  console.log('\n[ 다음 문제가 막 뜬 직후의 누름 ]');
+  {
+    const page = await boot(browser);
+    page.on('pageerror', (e) => errors.push(e.message));
+    await goTab(page, '내 학습');
+    await page.locator('.me-row[data-row="quiz"]').click(); await page.waitForTimeout(500);
+    await page.locator('.drillhub .pr-row[data-menu="grammardrill"]').click();
+    await page.locator('.gdrill-scope[data-scope="adverb"]').click();
+    await page.locator('.n3-quiz .qopt').first().waitFor({ timeout: 10000 });
+    await page.waitForTimeout(600);
+    await page.locator('.n3-quiz .qopt').first().click();
+    ok('처음 문제는 평소대로 눌린다', await page.locator('.n3-quiz .qopt:disabled').count() > 0);
+    const q1 = await page.locator('.n3-quiz').getAttribute('data-qid');
+    await page.locator('.n3-next').click();
+    await page.waitForFunction((id) => document.querySelector('.n3-quiz')?.getAttribute('data-qid') !== id, q1);
+    await page.locator('.n3-quiz .qopt').nth(1).click();
+    ok('★ 다음 문제가 뜨자마자 누른 것은 버린다(답이 안 들어감) ★', await page.locator('.n3-quiz .qopt:disabled').count() === 0);
+    await page.waitForTimeout(550);
+    await page.locator('.n3-quiz .qopt').nth(1).click();
+    ok('잠깐 뒤에 누르면 들어간다', await page.locator('.n3-quiz .qopt:disabled').count() > 0);
     await page.close();
   }
 

@@ -10,6 +10,7 @@ import KeyboardHelp from '../../components/KeyboardHelp.jsx';
 import { useQuizHotkeys } from '../../lib/useHotkeys.js';
 import { OptWrap } from '../../components/OptionReview.jsx';
 import { reviewRows, rowOf, speakText } from '../../lib/optionInfo.js';
+import { useFreshGuard } from '../../hooks/useFreshGuard.js';
 
 /* 문제 풀기 — 코스의 모든 문제가 이 하나를 지난다.
  *
@@ -66,7 +67,7 @@ export default function QuizRunner({
     onAnswer?.(q, ok, opt);
     if (q.speakAfter && autoSpeak && mode !== 'exam') speakJapanese(q.speakAfter, rate);
     /* 실전은 바로 다음으로 — 설명은 끝에 */
-    if (mode === 'exam' && !fromKeyboard && !keyboard) advanceTimer.current = after(() => advance(next), 250);
+    if (mode === 'exam' && !fromKeyboard && !keyboard) advanceTimer.current = after(() => advance(next), 500);
   };
 
   const advance = (list = results) => {
@@ -87,6 +88,7 @@ export default function QuizRunner({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mixed = useMemo(() => (q && q.type !== 'order' && Array.isArray(q.options) ? shuffle(q.options) : null), [qKey]);
   const options = (q?.type === 'order' ? pieces : mixed) || [];
+  const tooFresh = useFreshGuard(qKey);
   const { scope, keyboard } = useQuizHotkeys({
     options: !finished ? options : [],
     onChoose: (o, manual) => {
@@ -186,7 +188,7 @@ export default function QuizRunner({
           return (
             <OptWrap key={`${opt}-${i}`} row={rowOf(n3Rows, (q.options || []).indexOf(opt))} label={`${opt} ${q.optionSubs?.[(q.options || []).indexOf(opt)] || ''}`} show={picked !== null && showInline} rate={rate} id={`n3:${q.id}:${i}`}>
             {(aside) => (
-            <button className={`qopt${cls}`} data-opt={opt} disabled={picked !== null} onClick={() => choose(opt)}>
+            <button className={`qopt${cls}`} data-opt={opt} disabled={picked !== null} onClick={() => { if (!tooFresh()) choose(opt); }}>
               <span className="qo-num">{i + 1}</span>
               <span className="qo-body">
                 <b>{opt}</b>

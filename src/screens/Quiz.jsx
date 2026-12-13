@@ -19,12 +19,13 @@ import { readQuizKeep, writeQuizKeep, keepModeOf } from '../lib/quizkeep.js';
 import { OptWrap, useReviewOpen } from '../components/OptionReview.jsx';
 import { reviewRows, rowOf, wordInfo } from '../lib/optionInfo.js';
 import { cardSpeech } from '../lib/jptext.js';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 
 const COUNTS = [10, 20, 30, 50];
 
 // 맞힌 문제에서 다음으로 넘어가기까지 — 정답 표시를 눈으로 확인할 만큼만 둔다.
-const AUTO_NEXT_MS = 750;
-const AUTO_NEXT_SPEAK_MS = 1500;
+const AUTO_NEXT_MS = 1100;
+const AUTO_NEXT_SPEAK_MS = 1800;
 
 const TYPE_OPTS = [
   { id: QUIZ_TYPE.CHOICE, label: '객관식', sub: '4개 중 고르기' },
@@ -420,6 +421,7 @@ function QuizRun({ run, pool, allWords = [], settings, onSound, onRun, onQuit, o
     onRun({ ...run, index: index + 1 });
   };
 
+  const tooFresh = useFreshGuard(index);
   const { keyboard, takeControl } = useQuizHotkeys({
     options: !done ? q?.options : [], legacyNext: true,
     onChoose: (o) => { if (!answered) answerChoice(o); else { const text = o.jpKana || o.jp; if (text) speakJapanese(text, settings.speechRate); } },
@@ -554,7 +556,7 @@ function QuizRun({ run, pool, allWords = [], settings, onSound, onRun, onQuit, o
                 rate={settings.speechRate} id={`qz:${q.id}:${i}`}>
               {(aside) => (
               <button className={cls} data-key={o.wordId} disabled={Boolean(answered)}
-                onClick={() => answerChoice(o)}>
+                onClick={() => { if (!tooFresh()) answerChoice(o); }}>
                 <span className="qo-num">{hasKeyboard ? <kbd>{i + 1}</kbd> : i + 1}</span>
                 <span className="qo-body">
                   <b>{o.label}</b>

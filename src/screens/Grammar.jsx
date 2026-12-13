@@ -9,6 +9,7 @@ import { FORM_LABELS } from '../lib/conjugate.js';
 import { grammarQuiz, grammarAttempt, shuffleGrammar, GRAMMAR_QUIZ_SIZE } from '../lib/grammarQuiz.js';
 import { IconGrid } from '../components/Icons.jsx';
 import '../styles/grammar-quiz.css';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 
 export default function Grammar({ words, progress, onProgress, onAttempt }) {
   const [openId, setOpenId] = useState(null);
@@ -51,6 +52,7 @@ export default function Grammar({ words, progress, onProgress, onAttempt }) {
   };
   const reviewWrong = () => begin(module, wrong.map(({ question: q }) => ({ ...q, options: shuffleGrammar(q.options) })), true);
 
+  const tooFresh = useFreshGuard(question);
   useQuizHotkeys({ scope: panel, enabled: Boolean(module && run),
     options: run?.phase === 'quiz' ? question?.options : [],
     onChoose: (o) => { if (answered) speakJapanese(o); else pick(o); },
@@ -96,7 +98,7 @@ export default function Grammar({ words, progress, onProgress, onAttempt }) {
             <table className="ruletable"><tbody>{module.rules.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
           </HunterTutor>
           <div className="quiz-q"><span lang="ja">{question.word.kanji || question.word.kana}({question.word.kana})</span>의 {FORM_LABELS[question.formKey]}은?</div>
-          <div>{question.options.map((opt, i) => <button key={opt} lang="ja" aria-label={opt} aria-keyshortcuts={String(i + 1)} className={`quiz-opt${answered && opt === question.answer ? ' correct' : answered && opt === current.chosen ? ' wrong' : ''}`} disabled={answered} onClick={() => pick(opt)}>
+          <div>{question.options.map((opt, i) => <button key={opt} lang="ja" aria-label={opt} aria-keyshortcuts={String(i + 1)} className={`quiz-opt${answered && opt === question.answer ? ' correct' : answered && opt === current.chosen ? ' wrong' : ''}`} disabled={answered} onClick={() => { if (!tooFresh()) pick(opt); }}>
             <span className="qo-num" aria-hidden="true">{i + 1}</span> {opt}{answered && opt === question.answer && <span className="stamp ok" lang="ko">정답</span>}{answered && opt === current.chosen && opt !== question.answer && <span className="stamp no" lang="ko">내가 고른 답</span>}
           </button>)}</div>
           {answered && <div className={`quizverdict ${current.ok ? 'ok' : 'no'}`}>{current.ok ? '맞았어요' : <>아쉬워요 — 정답은 <b lang="ja">{question.answer}</b> 예요</>}</div>}

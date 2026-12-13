@@ -7,6 +7,7 @@ import { reviewRows, rowOf, textInfo, speakText } from '../lib/optionInfo.js';
 import { kanaToHangul } from '../lib/hangul.js';
 import { useQuizHotkeys, useHasKeyboard } from '../lib/useHotkeys.js';
 import KeyboardHelp from './KeyboardHelp.jsx';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 import {
   BLANK, filled, filledKana, retryOf, scoreOf, splitBlank,
 } from '../lib/blank.js';
@@ -20,7 +21,7 @@ import {
  * 화면 이름(class)은 부사 연습 때 쓰던 것을 그대로 둔다. 자료만 다른 같은
  * 화면이라 이름까지 갈라 두면 손질할 때 두 곳을 봐야 한다. */
 
-const FEEDBACK_MS = 900;
+const FEEDBACK_MS = 1100;
 
 function Say({ text, kana, rate }) {
   return (
@@ -80,6 +81,7 @@ export default function BlankRun({
 
   };
 
+  const tooFresh = useFreshGuard(at);
   const { keyboard } = useQuizHotkeys({
     options: !done ? item?.options : [],
     onChoose: (o) => { if (!picked) pick(o); else { const text = speakText(optRows[item.options.indexOf(o)]); if (text) speakJapanese(text, settings.speechRate); } },
@@ -202,7 +204,7 @@ export default function BlankRun({
           return (
             <OptWrap key={o} row={rowOf(optRows, i)} label={o} show={Boolean(picked)} rate={settings.speechRate} id={`blank:${item.id}:${i}`}>
             {(aside) => (
-            <button className={cls} disabled={Boolean(picked)} onClick={() => pick(o)}>
+            <button className={cls} disabled={Boolean(picked)} onClick={() => { if (!tooFresh()) pick(o); }}>
               {hasKeyboard && <span className="qo-num"><kbd>{i + 1}</kbd></span>}
               <span className="qo-body"><b>{o}</b></span>
               {aside}
