@@ -63,8 +63,10 @@ const rowText = async (page, title) => (await page.locator('.tdq-row', { hasText
 
 /* 시험을 끝까지 푼다 — 고르면 저절로 넘어가거나 「다음」이 뜬다 */
 async function finishQuiz(page, cap = 140) {
-  let steps = 0;
+  let steps = 0; let waits = 0;
   while (steps < cap && await page.locator('.quizscore').count() === 0) {
+    /* 맞힌 문제는 1.1초 뒤 저절로 넘어간다 — 그동안 보기는 잠겨 있으니 기다린다 */
+    if (await page.locator('.qoptions .qopt:disabled').count() && !(await page.locator('.qnext .submit-btn').count()) && waits++ < 400) { await page.waitForTimeout(150); continue; }
     steps += 1;
     if (await page.locator('.qoptions').count()) { await page.locator('.qopt').first().click(); await page.waitForTimeout(260); }
     else if (await page.locator('.qtyping input').count()) {

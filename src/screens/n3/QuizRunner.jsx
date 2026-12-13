@@ -67,7 +67,7 @@ export default function QuizRunner({
     onAnswer?.(q, ok, opt);
     if (q.speakAfter && autoSpeak && mode !== 'exam') speakJapanese(q.speakAfter, rate);
     /* 실전은 바로 다음으로 — 설명은 끝에 */
-    if (mode === 'exam' && !fromKeyboard && !keyboard) advanceTimer.current = after(() => advance(next), 500);
+    if (mode === 'exam' && !fromKeyboard && !keyboard) advanceTimer.current = after(() => advance(next), 250);
   };
 
   const advance = (list = results) => {
