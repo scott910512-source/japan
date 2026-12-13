@@ -10,6 +10,7 @@ import {
   readRun, writeRun, GRAMMAR_USE_BY_ID, DIAG_SIZE, FOLLOW_SIZE, PRACTICE_SIZE, TIER_LABEL, RETRY_PER, buildSet, judge, nextStage, outcomeOf, stageScore, statusOf, recommend, modeOf,
 } from '../lib/grammarUse.js';
 import '../styles/grammar-use.css';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 
 /* ★ 외운 단어로 문법 활용 ★ — 오늘의 퀘스트 · 문법 메뉴(활용 탭) · 오답노트 「다시 학습」이 모두 이 화면을 연다.
  *
@@ -276,6 +277,7 @@ function Between({ run, stage, g, onStart }) {
 
 function Question({ q, ans, stageName, input, setInput, romaji, setRomaji, placed, setPlaced, orderLeft, showWords, setShowWords, onSubmit, onForgot, onNext, rate, last }) {
   const g = GRAMMAR_USE_BY_ID[q.gid];
+  const tooFresh = useFreshGuard(q.qid);
   const inputRef = useRef(null);
   useEffect(() => { if (q.kind === 'type' && !ans) inputRef.current?.focus({ preventScroll: true }); }, [q, ans]);
   return (
@@ -320,7 +322,7 @@ function Question({ q, ans, stageName, input, setInput, romaji, setRomaji, place
       {!ans && (q.kind === 'choice' || q.kind === 'pick') && (
         <div className={`gu-opts${q.kind === 'pick' ? ' sentences' : ''}`}>
           {q.options.map((o, i) => (
-            <button key={o} className="gu-opt" lang="ja" data-opt={o} onClick={() => onSubmit(o)}><kbd>{i + 1}</kbd>{o}</button>
+            <button key={o} className="gu-opt" lang="ja" data-opt={o} onClick={() => { if (!tooFresh()) onSubmit(o); }}><kbd>{i + 1}</kbd>{o}</button>
           ))}
         </div>
       )}

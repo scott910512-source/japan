@@ -18,6 +18,7 @@ import {
   record, shouldRecord, summarize, verdictFor,
 } from '../lib/stream.js';
 import { otherWordNote } from '../lib/quiz.js';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 
 /* 쭉 퀴즈 — 외운 것을 끊지 않고 이어서 묻는다.
  *
@@ -28,7 +29,7 @@ import { otherWordNote } from '../lib/quiz.js';
  *
  * 한 판의 풀은 시작할 때 한 번 굳힌다. 답할 때마다 복습 기록이 바뀌는데 그때마다 풀을
  * 다시 짜면 방금 틀린 것의 무게가 판 안에서 이리저리 흔들린다 — 판 안의 적응은 session이 한다. */
-const AUTO_NEXT_MS = 800;
+const AUTO_NEXT_MS = 1100;
 const BATCH_KEY = 'jp_stream_batch';
 const BATCH_CHOICES = [10, 20, 30, 0];   // 0 = 끝없이
 const loadBatch = () => {
@@ -159,6 +160,7 @@ export default function StreamQuiz({
     goNext();
   }, [goNext, batch, questDone, next]);
 
+  const tooFresh = useFreshGuard(cur);
   const { keyboard, takeControl } = useQuizHotkeys({
     options: phase === 'run' && !checkpoint ? cur?.q.options : [], onChoose: (o) => { if (!answered) answer(o.key); else { const text = speakText(o.info || textInfo(o.label)); if (text) speak(text); } }, legacyNext: true,
     onNext: () => {
@@ -379,7 +381,7 @@ export default function StreamQuiz({
               <OptWrap key={`${o.key}-${i}`} row={rowOf(optRows, i)} label={`${o.label} ${o.sub || ''}`} show={Boolean(answered)}
                 rate={settings?.speechRate} id={`st:${q.id}:${i}`}>
               {(aside) => (
-              <button className={cls} data-key={o.key} disabled={Boolean(answered)} onClick={() => answer(o.key)}>
+              <button className={cls} data-key={o.key} disabled={Boolean(answered)} onClick={() => { if (!tooFresh()) answer(o.key); }}>
                 <span className="qo-num">{hasKeyboard ? <kbd>{i + 1}</kbd> : i + 1}</span>
                 <span className="qo-body">
                   <b lang={q.promptJp ? 'ko' : 'ja'}>{o.label}</b>

@@ -23,6 +23,7 @@ import {
 import { shouldRecord } from '../lib/stream.js';
 import { correctSentence, hasAiKey } from '../lib/composeAi.js';
 import { focusUnlessTyping } from '../lib/focus.js';
+import { useFreshGuard } from '../hooks/useFreshGuard.js';
 
 /* 문장 만들기 — 배운 문장을 내 손으로 만들어 본다.
  *
@@ -32,7 +33,7 @@ import { focusUnlessTyping } from '../lib/focus.js';
  *
  * 한 판의 풀은 갈래를 열 때 한 번 굳힌다 — 답할 때마다 복습 기록이 바뀌는데 그때마다 풀을
  * 다시 짜면 방금 틀린 문장의 무게가 흔들린다(쭉 퀴즈와 같은 이유). */
-const AUTO_NEXT_MS = 900;
+const AUTO_NEXT_MS = 1100;
 
 export default function ComposeQuiz(props) {
   const focused = Array.isArray(props.focusIds) && props.focusIds.length > 0;   // 문장 퀘스트 — 오늘 배운 문장으로만 조립한다
@@ -175,6 +176,7 @@ function BlankMode({ onActivity, settings, progress, onAttempt }) {
     setSession((s) => record(s, { id: item.id, kind: 'cloze' }, ok));
   };
 
+  const tooFresh = useFreshGuard(options);
   const { keyboard } = useQuizHotkeys({ options,
     onChoose: (o) => { if (picked == null) choose(o); else { const text = speakText(optRows[options.indexOf(o)]); if (text) speakJapanese(text, settings?.speechRate); } },
     onNext: () => { if (picked != null) advance(); },
@@ -206,7 +208,7 @@ function BlankMode({ onActivity, settings, progress, onAttempt }) {
           return (
             <OptWrap key={o} row={rowOf(optRows, i)} label={o} show={done} rate={settings?.speechRate} id={`cmp:${item.id}:${i}`}>
             {(aside) => (
-            <button className={cls} disabled={done} onClick={() => choose(o)}>
+            <button className={cls} disabled={done} onClick={() => { if (!tooFresh()) choose(o); }}>
               <span className="qo-num">{i + 1}</span><span className="qo-body"><b lang="ja">{o}</b>{done && o !== item.answer && item.why?.[o] && <span className="qo-why">{item.why[o]}</span>}</span>
               {aside}
               {done && o === item.answer && <span className="qo-mark ok"><IconCheck /></span>}
