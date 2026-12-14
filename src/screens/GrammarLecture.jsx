@@ -5,6 +5,7 @@ import QuizRunner from './n3/QuizRunner.jsx';
 import { recordAnswer, markLesson } from '../lib/n3.js';
 import {
   lectureById, lectureQuestions, nextLecture, dueLectures, reviewQuestions, verdictOf, sectionOf, isBasicLecture, courseSummary,
+  checkLecture, retryQuestions, RETRY_ROUNDS, REVIEW_LECTURES,
 } from '../lib/grammarCourse.js';
 import { noteLecture } from '../lib/quests.js';
 import { todayKey } from '../lib/review.js';
@@ -39,8 +40,11 @@ export default function GrammarLecture({
     const kept = readRun(runKey);
     if (kept && kept.day === today && (quest ? kept.quest : kept.lessonId === lessonId) && kept.phase !== 'closed') return kept;
     const id = lessonId || nextLecture(ctx);
-    const rq = quest ? reviewQuestions(dueLectures(ctx).filter((x) => x !== id), { n3: ctx.n3 }) : [];
-    const r = { day: today, quest, lessonId: id, review: rq.map((q) => [q.ref, q.id]), phase: rq.length ? 'review' : id ? 'lesson' : 'done', result: null, reviewResult: null };
+    const due = quest ? dueLectures(ctx).filter((x) => x !== id) : [];
+    /* 맞힌 문법도 하루 하나는 한 문제로 다시 확인한다(가장 오래전에 본 것) */
+    const check = quest ? checkLecture(ctx, [id, ...due.slice(0, REVIEW_LECTURES)]) : null;
+    const rq = quest ? [...reviewQuestions(due, { n3: ctx.n3 }), ...(check ? reviewQuestions([check], { n3: ctx.n3, per: 1 }) : [])] : [];
+    const r = { day: today, quest, lessonId: id, review: rq.map((q) => [q.ref, q.id]), check, round: 0, retry: [], asked: rq.map((q) => q.id), phase: rq.length ? 'review' : id ? 'lesson' : 'done', result: null, reviewResult: null };
     writeRun(runKey, r);
     return r;
   });
@@ -74,7 +78,19 @@ export default function GrammarLecture({
     if (Object.keys(map).length) applyVerdicts?.(map);
   };
 
-  const finishReview = (r) => { applyResults(r.results); save({ ...run, reviewResult: { right: r.right, total: r.total } }); };
+  /* 판정은 처음 푼 판으로만 — 다시 풀어서 맞힌 것은 「알아요」가 아니다. 틀린 문법은 다른 문제로 바로 한 번 더(많아야 RETRY_ROUNDS번) */
+  const round = run.round || 0;
+  const finishReview = (r) => {
+    if (!round) applyResults(r.results);
+    const retry = round < RETRY_ROUNDS ? retryQuestions(r.results, { used: run.asked || [] }) : [];
+    save({
+      ...run,
+      ...(round ? {} : { reviewResult: { right: r.right, total: r.total } }),
+      retry: retry.map((q) => [q.ref, q.id]),
+      asked: [...(run.asked || []), ...retry.map((q) => q.id)],
+    });
+  };
+  const startRetry = () => save({ ...run, review: run.retry, retry: [], round: round + 1 });
   const toLesson = () => save({ ...run, phase: run.lessonId ? 'lesson' : 'done' });
   const finishLesson = (r) => {
     if (recorded.current) return;
@@ -97,12 +113,19 @@ export default function GrammarLecture({
     <div className="lecture" data-phase={run.phase} data-lesson={run.lessonId || ''}>
       {run.phase === 'review' && (
         <div className="stack">
-          <HunterTutor guide="wing" scene="arena" title="먼저 지난 문법 복습" line={`전에 들은 문법 ${new Set(reviewQs.map((q) => q.ref)).size}개를 문제로 다시 확인해요. 그다음 오늘의 강의로 넘어가요.`} compact />
-          <div className="lec-tags">{[...new Set(reviewQs.map((q) => q.ref))].map((ref) => <span key={ref} className="chip">{lectureById(ref)?.title}</span>)}</div>
+          <HunterTutor guide="wing" scene="arena" title={round ? '틀린 문법 한 번 더' : '먼저 지난 문법 복습'}
+            line={round ? '방금 틀린 문법을 다른 문제로 다시 풀어요. 이번엔 맞혀 보자.' : `전에 들은 문법 ${new Set(reviewQs.map((q) => q.ref)).size}개를 문제로 다시 확인해요. 그다음 오늘의 강의로 넘어가요.`} compact />
+          <div className="lec-tags">{[...new Set(reviewQs.map((q) => q.ref))].map((ref) => (
+            <span key={ref} className={`chip${ref === run.check && !round ? ' lec-check' : ''}`}>{ref === run.check && !round ? '가끔 확인 · ' : ''}{lectureById(ref)?.title}</span>
+          ))}</div>
           <QuizRunner
-            questions={reviewQs} title="복습 문법" rate={rate} autoSpeak={false}
+            key={round}
+            finishExtra={run.retry?.length ? (
+              <button className="submit-btn lec-retry" onClick={startRetry}>틀린 문법 다시 풀기 · {run.retry.length}문제 (다른 문제로)</button>
+            ) : null}
+            questions={reviewQs} title={round ? '틀린 문법 다시' : '복습 문법'} rate={rate} autoSpeak={false}
             onAnswer={answer} onFinish={finishReview}
-            onDone={run.lessonId ? toLesson : finishReviewOnly} doneLabel={run.lessonId ? '오늘의 강의로' : '복습 끝'}
+            onDone={run.lessonId ? toLesson : finishReviewOnly} doneLabel={`${run.retry?.length ? '다시 풀지 않고 ' : ''}${run.lessonId ? '오늘의 강의로' : '복습 끝'}`}
             onQuit={() => close(onExit || onHome)}
           />
         </div>

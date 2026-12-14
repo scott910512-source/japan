@@ -114,20 +114,28 @@ async function nextLessonStep(page) {
     await ctx.close();
   }
 
-  console.log('\n[ 다음 날 — 복습 문법 문제 먼저 · 틀리면 약점 ]');
+  console.log('\n[ 다음 날 — 복습 문법 문제 먼저 · 맞힌 문법도 가끔 · 틀리면 다른 문제로 한 번 더 · 약점 ]');
   {
-    const rv = { ...BASE_REVIEW, 'g:b-masu': { lastSeen: addDays(today, -2), level: 1, box: 3, due: addDays(today, -1), rounds: 1, streak: 1 } };
-    const n3 = { lessons: { 'g:b-masu': { done: true, at: 1 } } };
+    /* ます는 복습일 · です는 맞혀서 복습일이 멀다(가끔 확인으로 한 문제) */
+    const rv = { ...BASE_REVIEW, 'g:b-masu': { lastSeen: addDays(today, -2), level: 1, box: 3, due: addDays(today, -1), rounds: 1, streak: 1 },
+      'g:b-desu': { lastSeen: addDays(today, -9), level: 2, box: 4, due: addDays(today, 10), rounds: 2, streak: 2 } };
+    const n3 = { lessons: { 'g:b-masu': { done: true, at: 1 }, 'g:b-desu': { done: true, at: 1 } } };
     const { page, ctx } = await boot(browser, { review: rv, progress: { n3 } });
     await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();
     await page.locator('.lecture').waitFor({ timeout: 15000 });
     ok('★ 복습일이 된 강의 → 복습 문제부터 ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'review');
+    ok('★ 맞힌 문법(です)도 「가끔 확인」으로 끼어 있다 ★', (await page.locator('.lec-tags .lec-check').innerText()).includes('가끔 확인'));
     const qs = await solve(page, { wrong: true });
-    ok('강의마다 두 문제', qs.length === 2 && qs.every((id) => id.startsWith('q:b-masu')), qs.join(','));
+    ok('복습일 강의는 두 문제 · 가끔 확인은 한 문제', qs.length === 3 && qs.filter((id) => id.startsWith('q:b-masu')).length === 2 && qs.filter((id) => id.startsWith('q:b-desu')).length === 1, qs.join(','));
+    ok('★ 틀리면 「틀린 문법 다시 풀기」 ★', (await page.locator('.lec-retry').innerText()).includes('3문제'));
+    await page.locator('.lec-retry').click(); await page.waitForTimeout(300);
+    const again = await solve(page);
+    ok('★ 같은 문법의 다른 문제로 다시 ★', again.length === 3 && again.every((id) => !qs.includes(id)) && again.filter((id) => id.startsWith('q:b-masu')).length === 2, again.join(','));
+    ok('다 맞히면 더 다시 풀 것 없음', await page.locator('.lec-retry').count() === 0 && await page.locator('.n3-score').getAttribute('data-right') === '3');
     await page.locator('.n3-done').click(); await page.waitForTimeout(400);
     ok('★ 다음은 새 강의(を) ★', (await page.locator('.lecture').getAttribute('data-phase')) === 'lesson' && (await page.locator('.lecture').getAttribute('data-lesson')) === 'g:b-o');
     const rv2 = await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_review_v1')));
-    ok('복습에서 다 틀리면 그 강의는 몰라요(약점)', rv2['g:b-masu'].box === 1);
+    ok('복습에서 다 틀리면 그 강의는 몰라요(약점) — 다시 풀어 맞힌 건 판정에 안 들어간다', rv2['g:b-masu'].box === 1 && rv2['g:b-desu'].box === 1, `${rv2['g:b-masu'].box} · ${rv2['g:b-desu'].box}`);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('.tabbar').waitFor({ state: 'visible', timeout: 30000 }); await page.waitForTimeout(900);
     if (!(await page.locator('.lecture').count())) await page.locator('.tdq-row', { hasText: '오늘의 문법 강의' }).click();

@@ -46,3 +46,6 @@
 .gdrill-scoperow { display: flex; flex-direction: column; gap: 4px; }
 .gdrill-next { align-self: flex-start; }
 .gdrill-first { margin: 0; }
+/* 맞힌 문법을 가끔 확인하는 칸 — 복습일이 된 문법과 구별되게 점선 */
+.lec-tags .chip.lec-check { border-style: dashed; color: var(--ink-soft); }
+.lec-retry { width: 100%; margin-top: 12px; }

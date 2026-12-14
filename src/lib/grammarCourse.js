@@ -138,16 +138,43 @@ export function dueLectures(ctx) {
     .sort((a, b) => Number(b.weak) - Number(a.weak) || String(a.dueOn || '').localeCompare(String(b.dueOn || '')))
     .map((s) => s.id);
 }
-export function reviewQuestions(ids, { n3 = null, rnd = Math.random } = {}) {
+export function reviewQuestions(ids, { n3 = null, rnd = Math.random, per = REVIEW_PER, max = REVIEW_LECTURES } = {}) {
   const out = [];
-  for (const id of ids.slice(0, REVIEW_LECTURES)) {
+  for (const id of ids.slice(0, max)) {
     const qs = lectureQuestions(id);
     const wrong = qs.filter((q) => n3?.wrong?.[q.id]);
     const rest = qs.filter((q) => !n3?.wrong?.[q.id]).map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    out.push(...[...wrong, ...rest].slice(0, REVIEW_PER));
+    out.push(...[...wrong, ...rest].slice(0, per));
   }
   return out;
 }
+
+/* ★ 맞힌 문법도 가끔 ★ (2026-12-15) 복습일이 안 됐고 약하지도 않은 들은 문법은 복습 문제에 안 나와서, 한 번 맞히면
+   복습일까지 다시 볼 일이 없었다. 매일 하나 — 그중 가장 오래전에 본 것을 한 문제로 끼워 확인한다.
+   맞히면 그대로(복습일이 뒤로), 틀리면 약점이 되어 다음부터 복습 문제로 돌아온다. */
+export function checkLecture(ctx, exclude = []) {
+  const skip = new Set(exclude);
+  const rows = COURSE.map((id, i) => ({ s: lectureStatus(id, ctx), i }))
+    .filter(({ s }) => s.done && !s.due && !s.weak && !skip.has(s.id))
+    .sort((a, b) => String(ctx?.review?.[a.s.id]?.lastSeen || '').localeCompare(String(ctx?.review?.[b.s.id]?.lastSeen || '')) || a.i - b.i);
+  return rows[0]?.s.id || null;
+}
+
+/* ★ 틀린 문법은 바로 한 번 더 ★ 틀린 문제마다 같은 문법의 다른 문제로(이번 판에 안 나온 것 먼저 · 없으면 같은 문제).
+   활용은 같고 문제는 바뀐다 — 답을 외워서 맞히지 않게. */
+export function retryQuestions(results, { used = [], rnd = Math.random } = {}) {
+  const seen = new Set(used);
+  const out = [];
+  for (const { q, ok } of results || []) {
+    if (ok || !q?.ref) continue;
+    const fresh = lectureQuestions(q.ref).filter((x) => !seen.has(x.id)).map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const pick = fresh[0] || q;
+    seen.add(pick.id);
+    out.push(pick);
+  }
+  return out;
+}
+export const RETRY_ROUNDS = 2;
 
 /* 판정 — 맞힌 비율로(N3 코스와 같은 셈) */
 export function verdictOf(right, total) {
