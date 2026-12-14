@@ -578,3 +578,29 @@
 .sc-facet { font-size: 11.5px; padding: 2px 8px; border-radius: 100px; color: var(--ink-soft); background: var(--surface-2); }
 .sc-facet b { color: var(--ink); }
 .sc-facet.ok { color: var(--kon); background: color-mix(in srgb, var(--kon) 12%, var(--surface)); }
+
+/* ★ 낮은 화면(아이패드 가로 · 노트북 · 작은 폰) ★ 말해보기 · 판정이 한 덩어리로 아래에 붙으니(.sc-dock),
+   카드가 그 위에 다 들어오게 여백과 글자를 조금씩 줄인다. 안 줄이면 덩어리가 예문을 덮었다(2026-12 아이패드). */
+@media (max-height: 880px) {
+  .study .studyhead { margin-bottom: 8px; }
+  .study .studycard { gap: 6px; padding: 56px 16px 12px; margin-bottom: 8px; min-height: 0; }
+  .study .sc-main:not(.len-m):not(.len-l):not(.ko) { font-size: 44px; }
+  .study .sc-facets { margin: 2px 0 0; }
+  .study .studycard .memo-add { min-height: 38px; padding-top: 6px; padding-bottom: 6px; }
+  .study .studycard .sc-example { padding-top: 9px; padding-bottom: 9px; }
+  .study .studycard .sc-example .ex-jp { line-height: 1.5; }
+  .study .studycard .sc-example .ex-ko { margin-top: 2px; line-height: 1.5; }
+  .study .sc-dock { gap: 6px; padding-top: 6px; }
+  .study .judge { min-height: 58px; padding: 6px 4px; }
+  .study .sc-mics .micbtn { padding-top: 9px; padding-bottom: 9px; }
+}
+/* 아주 낮은 화면(iPhone SE 667 · 폰 가로) — 한 번 더. 그래도 넘치면 카드가 굴러서 덩어리 위로 다 올라온다 */
+@media (max-height: 700px) {
+  .study .studycard { gap: 4px; padding-top: 52px; }
+  .study .sc-main:not(.len-m):not(.len-l):not(.ko) { font-size: 38px; }
+  .study .sc-main.ko { font-size: 26px; }
+  .study .studycard .sc-example .ex-jp { font-size: 17px; }
+  .study .studycard .sc-example .ex-ko { font-size: 13.5px; }
+  .study .sc-mics.two .micbtn { padding: 7px 6px; font-size: 12.5px; }
+  .study .judge { min-height: 54px; gap: 0; }
+}
