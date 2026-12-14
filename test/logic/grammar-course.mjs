@@ -118,4 +118,26 @@ check('★ 문제 풀이는 들은(또는 진단으로 확인한) 문법만 · �
   const c = C.drillCounts(ctx).find((x) => x.id === 'basic');
   assert.equal(c.ready, 8); assert.equal(c.total, 96); assert.equal(c.unheard, 22);
 });
+check('★ 맞힌 문법도 가끔: 복습일 안 된 들은 문법 중 가장 오래전에 본 것 하나 ★', () => {
+  const lessons = { 'g:b-desu': { done: true }, 'g:b-wa': { done: true }, 'g:b-masu': { done: true } };
+  const review = {
+    'g:b-desu': { lastSeen: '2026-12-01', level: 2, box: BOX.KNOWN, due: '2026-12-20' },
+    'g:b-wa': { lastSeen: '2026-11-20', level: 2, box: BOX.KNOWN, due: '2026-12-22' },
+    'g:b-masu': { lastSeen: T, level: 0, box: BOX.UNKNOWN, due: T },
+  };
+  const ctx = { review, n3: { lessons }, today: T };
+  assert.equal(C.checkLecture(ctx), 'g:b-wa', '가장 오래전에 본 것');
+  assert.equal(C.checkLecture(ctx, ['g:b-wa']), 'g:b-desu', '이미 고른 건 빼고');
+  assert.equal(C.checkLecture(ctx, ['g:b-wa', 'g:b-desu']), null, '약한 것(복습 문제로 이미 나온다)은 가끔 확인이 아니다');
+  assert.equal(C.reviewQuestions(['g:b-wa'], { per: 1 }).length, 1, '가끔 확인은 한 문제');
+});
+check('★ 틀린 문법은 바로 한 번 더 — 같은 문법의 다른 문제로 ★', () => {
+  const qs = C.lectureQuestions('g:b-o');
+  const results = [{ q: qs[0], ok: false }, { q: C.lectureQuestions('g:b-wa')[0], ok: true }];
+  const r = C.retryQuestions(results, { used: [qs[0].id] });
+  assert.equal(r.length, 1); assert.equal(r[0].ref, 'g:b-o'); assert.notEqual(r[0].id, qs[0].id, '같은 문제가 아니라 다른 문제');
+  const all = C.retryQuestions([{ q: qs[0], ok: false }], { used: qs.map((q) => q.id) });
+  assert.equal(all[0].id, qs[0].id, '다른 문제가 없으면 같은 문제로');
+  assert.equal(C.retryQuestions([{ q: qs[0], ok: true }]).length, 0, '다 맞히면 다시 풀 것 없음');
+});
 console.log(`통과 ${pass} / 실패 0`);
