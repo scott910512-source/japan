@@ -578,6 +578,10 @@ export default function Study({
           짧은 단어는 인식이 잘 빗나가서, 예문으로도 해볼 수 있게 따로 둔다. */}
       {/* ★ 두 버튼은 한 줄에 나란히 ★ (2026-11-17 QA B14) 세로로 쌓으면 화면 아래에 붙는 판정 줄(1·2·3)이
           「예문으로 말해보기」를 덮어, 내려 보기 전에는 버튼이 있는 줄도 몰랐다. 한 줄이면 높이가 절반이다 */}
+      {/* ★ 말해보기 · 답 보기 · 판정은 한 덩어리로 화면 아래에 붙인다 ★ (2026-12 아이패드 가로)
+          판정 줄만 아래에 붙여 두니, 화면이 낮으면 그 줄이 바로 위의 말해보기 두 버튼을 덮었다.
+          같이 붙이면 서로 겹칠 수가 없다 — 낮은 화면은 카드 쪽을 줄여 맞춘다(learning.css .sc-dock) */}
+      <div className="sc-dock">
       {revealed && view.direction !== 'mean-kanji' && (
         <div className={`sc-mics${word.example ? ' two' : ''}`}>
           <MicButton
@@ -649,6 +653,7 @@ export default function Study({
         </button>
       </div>
       )}
+      </div>
       <KeyboardHelp kind="study" />
 
       <div className="studyfoot">
