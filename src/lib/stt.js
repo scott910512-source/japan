@@ -117,11 +117,19 @@ export async function startRecording(onAutoStop) {
   }, HARD_LIMIT_MS);
 }
 
+/* ★ 아이폰 · 아이패드는 녹음이 끝나면 마이크를 바로 끈다 ★ (2026-12 아이패드)
+ * 마이크가 열려 있는 동안 iOS는 소리를 녹음용으로 돌려서, 읽어 주기 · 🔊 · 천천히 듣기가 전부 조용해졌다.
+ * 「말해보기」를 한 번 누른 뒤로 그 회독이 끝날 때까지 소리가 안 났다(스트림을 카드마다 다시 쓰려고 열어 둬서).
+ * 다른 기기는 그대로 열어 둔다 — 매번 여닫으면 권한을 다시 묻는 기기가 있다. */
+export const APPLE_TOUCH = typeof navigator !== 'undefined'
+  && (/iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 function teardown() {
   rec.active = false;
   clearTimeout(rec.timer);
   try { rec.proc?.disconnect(); } catch { /* 이미 끊겼으면 무시 */ }
-  // 스트림은 끄지 않는다 — 다음 카드에서 그대로 다시 쓴다
+  // 스트림은 다음 카드에서 그대로 다시 쓴다 — 아이폰 · 아이패드만 바로 끈다(위 APPLE_TOUCH)
+  if (APPLE_TOUCH) releaseMic();
 }
 
 // 녹음을 멈추고 16kHz PCM을 base64로 만든다. 말한 게 없으면 빈 문자열.
