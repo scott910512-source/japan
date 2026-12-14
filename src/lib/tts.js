@@ -105,6 +105,8 @@ function speakLocal(text, rate) {
      던지면 화면이 통째로 죽는데, 그건 소리 하나 못 고른 값으로는 너무 크다 —
      lang만 맞춰 두면 기기가 알아서 고른다. */
   try { if (voice) utter.voice = voice; } catch { /* 기본 음성으로 읽는다 */ }
+  /* iOS는 소리 길이 끊겼다 돌아오면(마이크 · 전화 · 다른 앱) 읽기가 「일시정지」에 머물러 아무것도 안 읽는다 — 풀고 읽는다 */
+  try { window.speechSynthesis.resume(); } catch { /* 무시 */ }
   window.speechSynthesis.speak(utter);
 }
 
@@ -542,19 +544,32 @@ function cloudKeyOf(lang) {
   return String(lang).split('-')[0];
 }
 
+const CLOUD_TIMEOUT_MS = 7000;
+/* a.play()가 이만큼 안에 시작을 못 알리면 막힌 것으로 본다(iOS가 소리 길을 놓쳤을 때) — 새 엘리먼트로 바꾸고 기기 음성으로 */
+const PLAY_STALL_MS = 4000;
+
 async function requestCloud(text, rate, withRate, lang = 'ja', override = null) {
   const audioConfig = { audioEncoding: 'MP3' };
   if (withRate && rate !== 1) audioConfig.speakingRate = rate;
 
-  const res = await fetch(`${GTTS_ENDPOINT}?key=${encodeURIComponent(config.gttsKey)}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      input: { text },
-      voice: cloudVoiceFor(lang, override),
-      audioConfig,
-    }),
-  });
+  /* ★ 응답이 안 오면 끊는다 ★ 망이 멈추면 fetch가 끝없이 기다려서, 기기 음성으로 넘어가지도 못하고 조용했다 */
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), CLOUD_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(`${GTTS_ENDPOINT}?key=${encodeURIComponent(config.gttsKey)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        input: { text },
+        voice: cloudVoiceFor(lang, override),
+        audioConfig,
+      }),
+      signal: abort.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
@@ -636,9 +651,19 @@ async function speakCloud(text, rate, token, lang = 'ja', beforePlay = null, voi
   a.src = `data:audio/mp3;base64,${b64}`;
   beforePlay?.(a);
   try {
-    await a.play();
+    let stallTimer = null;
+    const stalled = new Promise((_, reject) => {
+      stallTimer = setTimeout(() => reject(Object.assign(new Error('재생이 시작되지 않았어요'), { stalled: true })), PLAY_STALL_MS);
+    });
+    try {
+      await Promise.race([a.play(), stalled]);
+    } finally {
+      clearTimeout(stallTimer);
+    }
     a.dataset.unlocked = '1';   // 진짜 소리가 났다 — 열린 것이다(더는 무음 파일로 열기를 시도하지 않는다)
   } catch (err) {
+    /* 막힌 엘리먼트는 버린다 — 다음 소리는 새 엘리먼트로. 늦게 풀려 같이 울리지 않게 멈춰 둔다 */
+    if (err?.stalled) { try { a.pause(); } catch { /* 무시 */ } if (audioEl === a) audioEl = null; }
     // 우리가 끊어서 난 중단은 실패가 아니다 — 여기서 폴백하면 두 번 들린다
     if (err?.name === 'AbortError' || token !== speakToken) return;
     throw err;
