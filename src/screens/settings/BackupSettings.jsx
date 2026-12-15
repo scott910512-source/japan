@@ -4,6 +4,7 @@ import {
   exportBackup, importBackup, backupSummary, backupContents, BACKUP_EXCLUDED, clearAll, markAccountReset,
 } from '../../lib/storage.js';
 import { todayKey } from '../../lib/review.js';
+import { syncSizes, fmtBytes } from '../../lib/syncsize.js';
 
 /* 백업 파일 크기 한도 — 영상 자막까지 든 백업도 몇 MB다. 넉넉히 30MB */
 const BACKUP_MAX_BYTES = 30 * 1024 * 1024;
@@ -64,6 +65,9 @@ export default function BackupSettings({ settings, onChange, onToast, onReload, 
   /* 백업 범위는 열었을 때만 센다 — 저장소를 읽는 일이라 매번 그릴 때마다
      하면 설정 화면이 스크롤할 때 같이 무거워진다. */
   const [showScope, setShowScope] = useState(false);
+  /* 계정에 올라가는 기록의 칸별 크기 — 열었을 때만 센다 */
+  const [showSize, setShowSize] = useState(false);
+  const sizes = useMemo(() => (showSize ? syncSizes() : null), [showSize]);
   const scope = useMemo(
     () => (showScope ? backupContents(exportBackup()) : []),
     [showScope],
@@ -149,6 +153,24 @@ export default function BackupSettings({ settings, onChange, onToast, onReload, 
         {/* ★ 무엇이 들어가는지 내보내기 전에 보여 준다 ★
             여태 일곱 칸만 담으면서 「완전히 교체」라고 안내했다. 빠진 걸 모르면
             브라우저가 데이터를 비운 뒤에야 없다는 걸 알게 된다. */}
+        <button className="ghost-btn bk-sizebtn" style={{ width: '100%', marginBottom: 10 }}
+          onClick={() => setShowSize((v) => !v)} aria-expanded={showSize}>
+          {showSize ? '계정 저장 용량 접기' : '계정 저장 용량 보기 · 어디가 큰가요?'}
+        </button>
+        {sizes && (
+          <div className="bk-scope bk-sizes">
+            <div className="bk-head">계정에 올라가는 기록 · 모두 {fmtBytes(sizes.total)}</div>
+            <ul className="bk-list">
+              {sizes.rows.map((r) => (
+                <li key={r.key} data-key={r.key}>
+                  <span>{r.label}</span>
+                  <b>{fmtBytes(r.bytes)} · {Math.round(r.share * 100)}%</b>
+                </li>
+              ))}
+            </ul>
+            <p className="set-note">이 기기에 저장된 크기예요. 다른 기기에서 바꾼 게 있으면 동기화할 때 통째로 한 번 내려받아요.</p>
+          </div>
+        )}
         <button className="ghost-btn" style={{ width: '100%', marginBottom: 10 }}
           onClick={() => setShowScope((v) => !v)} aria-expanded={showScope}>
           {showScope ? '백업 범위 접기' : '무엇이 백업되나요?'}
