@@ -43,8 +43,8 @@ const run = async (handler) => {
     return { body: [] };
   });
 
-  const get = calls.find((c) => c.method === 'GET');
-  ok('내려받을 때 videos도 같이 요청함', get && decodeURIComponent(get.url).includes('videos'), decodeURIComponent(get?.url || '').split('select=')[1]?.slice(0, 80));
+  const get = calls.find((c) => c.method === 'GET' && decodeURIComponent(c.url).includes('select=videos'));
+  ok('처음 내려받을 때는 videos도 받는다(영상 칸은 따로 — 지문이 다를 때만)', Boolean(get), calls.filter((c) => c.method === 'GET').map((c) => decodeURIComponent(c.url).split('select=')[1]?.slice(0, 40)).join(' | '));
 
   const post = calls.find((c) => c.method === 'POST');
   ok('올릴 때 videos를 실음', post && post.body.videos !== undefined);
