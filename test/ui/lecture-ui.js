@@ -188,6 +188,12 @@ async function nextLessonStep(page) {
     ok('★ 들은 문법 문제만(12문제 · 안 들은 기초는 안 나옴) ★', r1.length === 12 && r1.every((id) => /^q:b-(masu|desu|wa)-/.test(id)), r1.join(','));
     ok('적다는 안내', await page.locator('.gdrill-short').count() === 1);
     ok('끝 화면: 틀린 강의 다시 듣기 · 다음 강의 듣고 문제 늘리기', await page.locator('.gdrill-lec').count() >= 1 && (await page.locator('.gdrill-morelec').innerText()).includes('を'));
+    ok('★ 틀린 문법 다시 풀기(12문제) ★', (await page.locator('.gdrill-retry').innerText()).includes('12문제'));
+    await page.locator('.gdrill-retry').click(); await page.waitForTimeout(300);
+    ok('다시 푸는 판이라는 안내', await page.locator('.gdrill-retrynote').count() === 1);
+    const rr = await solve(page);
+    ok('★ 틀린 문법만 다시 나온다 ★', rr.length === 12 && rr.every((id) => /^q:b-(masu|desu|wa)-/.test(id)), rr.join(','));
+    ok('다 맞히면 더 다시 풀 것 없음', await page.locator('.gdrill-retry').count() === 0 && await page.locator('.gdrill-morelec').count() === 1);
     await page.locator('.gdrill-morelec').click();
     await page.locator('.gdrill[data-phase="lecture"]').waitFor({ timeout: 10000 });
     ok('★ 문제 풀이 안에서 그 강의(を)를 듣는다 ★', (await page.locator('.gdrill').getAttribute('data-lesson')) === 'g:b-o' && await page.locator('.n3-gmeaning').count() === 1);

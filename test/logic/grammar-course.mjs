@@ -140,4 +140,21 @@ check('★ 틀린 문법은 바로 한 번 더 — 같은 문법의 다른 문�
   assert.equal(all[0].id, qs[0].id, '다른 문제가 없으면 같은 문제로');
   assert.equal(C.retryQuestions([{ q: qs[0], ok: true }]).length, 0, '다 맞히면 다시 풀 것 없음');
 });
+check('★ 문제 풀이도: 약한 문법이 판을 채워도 맞혀서 쉬는 문법을 15%(3문제) 끼워 확인 ★', () => {
+  const ids = C.drillLectures('basic');
+  const lessons = Object.fromEntries(ids.map((id) => [id, { done: true }]));
+  const review = Object.fromEntries(ids.map((id, i) => [id, i < 20
+    ? { lastSeen: T, level: 0, box: BOX.UNKNOWN, due: T }
+    : { lastSeen: '2026-11-01', level: 2, box: BOX.KNOWN, due: '2026-12-30' }]));
+  const resting = new Set(ids.slice(20));
+  const d = C.buildDrill({ review, n3: { lessons }, today: T, scope: 'basic' });
+  assert.equal(d.questions.length, 20);
+  assert.equal(d.checks.length, 3);
+  assert.ok(d.checks.every((id) => resting.has(d.questions.find((q) => q.id === id).ref)), '확인 문제는 쉬는 문법에서');
+});
+check('부사도 틀리면 다시 — 부사마다 문제가 하나라 같은 문제로(보기 자리는 화면이 다시 섞는다)', () => {
+  const q = C.drillPool('adverb')[0];
+  const r = C.retryQuestions([{ q, ok: false }], { used: [q.id] });
+  assert.equal(r.length, 1); assert.equal(r[0].adverb, q.adverb);
+});
 console.log(`통과 ${pass} / 실패 0`);
