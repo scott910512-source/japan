@@ -1,4 +1,5 @@
-import { mergeExtra } from './devicesync.js';
+import { mergeExtra, fingerprint } from './devicesync.js';
+import { compactAsk } from './asklog.js';
 import { supabase } from './supabase.js';
 
 /* PostgREST 오류를 사람이 읽고 조치할 수 있는 말로 바꾼다.
@@ -33,6 +34,16 @@ export const VIDEO_COLUMN_SQL = "alter table public.user_data add column if not 
 
 /* ── 서버 왕복 ── */
 
+/* ★ 물어본 것은 최근 WIRE_FULL_ASKS개만 답을 다 싣는다 ★ (2026-12-15) 천 개 중 최근 150개는 답 · 한자 설명까지 그대로라
+ * 계정 줄에서 큰 몫이었다. 계정에는 최근 30개만 그대로, 그 앞은 질문 · 낱말 · 답 한 줄(compact)로 싣는다.
+ * 이 기기에 저장된 것은 그대로 둔다 — 합칠 때 같은 것이면 이 기기 것이 이긴다(lib/devicesync.js mergeExtra). */
+export const WIRE_FULL_ASKS = 30;
+export function slimExtra(extra) {
+  const items = extra?.lists?.asks?.items;
+  if (!Array.isArray(items) || items.length <= WIRE_FULL_ASKS) return extra;
+  return { ...extra, lists: { ...extra.lists, asks: { ...extra.lists.asks, items: items.map((h, i) => (i < WIRE_FULL_ASKS ? h : compactAsk(h))) } } };
+}
+
 /* ★ 바뀌지 않았으면 내려받지 않는다 ★ (2026-12-15 Supabase Egress 초과)
  * 동기화할 때마다 계정 줄을 통째로(회독 · 진도 · 물어본 것 1000개 · 영상 자막 …) 내려받았다. 공부하는 동안은 손을 멈추고
  * 12초 · 길어도 2분마다 동기화하니, 사용자 둘이 한 달에 6 GB를 받았다(무료 한도 5 GB). 올리는 것은 한도에 안 든다.
@@ -56,7 +67,32 @@ export async function remoteRow(userId) {
   return { row: await fetchRemote(userId), cached: false };
 }
 
+/* ★ 영상 칸은 바뀌었을 때만 내려받는다 ★ (2026-12-15) 영상 칸에는 자막 · 해설이 들어 있어 계정 줄에서 가장 클 수 있는데,
+ * 바뀌는 일은 드물다(영상을 담거나 해설을 받을 때뿐). 올릴 때 영상 칸의 지문을 진도 칸에(progress.videosFp) 같이 싣고,
+ * 내려받을 때는 영상 칸을 빼고 받아 지문이 이 기기가 아는 것과 다를 때만 영상 칸을 따로 받는다. */
+let knownVideos = null;   // { userId, fp, videos }
+export const videosFp = (videos) => (videos === undefined ? null : fingerprint(JSON.stringify(canon(videos ?? null))));
+
 export async function fetchRemote(userId) {
+  const lean = await supabase
+    .from('user_data')
+    .select('review, progress, settings, stats, custom_words, streak, memos, gtts_key_enc, updated_at')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (lean.error) throw new Error(readableDbError(lean.error));
+  if (!lean.data) return null;
+  const fp = lean.data.progress?.videosFp;
+  if (fp && knownVideos && knownVideos.userId === userId && knownVideos.fp === fp) return { ...lean.data, videos: knownVideos.videos };
+  const vids = await supabase.from('user_data').select('videos').eq('user_id', userId).maybeSingle();
+  if (vids.error) {
+    if (NO_VIDEO_COLUMN.test(vids.error.message || '')) return { ...lean.data, videoColumnMissing: true };
+    throw new Error(readableDbError(vids.error));
+  }
+  return { ...lean.data, videos: vids.data?.videos };
+}
+
+/* 예전 길(영상 칸까지 한 번에) — 검사에서 비교용으로만 남긴다 */
+export async function fetchRemoteWhole(userId) {
   const { data, error } = await supabase
     .from('user_data')
     .select('review, progress, settings, stats, custom_words, streak, memos, videos, gtts_key_enc, updated_at')
@@ -172,8 +208,9 @@ export async function syncNow(userId, localData, { defaults = {} } = {}) {
      진도 칸은 동기화마다 올라가니 따로 칸을 안 만들어도 되고, 영상 칸(자막이 커서 바뀔 때만 올린다)을 괜히 다시 올리지 않는다.
      합칠 때는 떼어 내서 따로 합친다(화면의 진도 상태에는 안 들어간다). */
   const remoteExtra = fetched?.progress?.extra;
-  const remote = fetched && fetched.progress?.extra !== undefined
-    ? { ...fetched, progress: (({ extra: _x, ...rest }) => rest)(fetched.progress) }
+  /* 진도 칸에 실려 오는 것(기기 기록 extra · 영상 지문 videosFp)은 떼어 낸다 — 화면의 진도 상태에는 안 들어간다 */
+  const remote = fetched && (fetched.progress?.extra !== undefined || fetched.progress?.videosFp !== undefined)
+    ? { ...fetched, progress: (({ extra: _x, videosFp: _f, ...rest }) => rest)(fetched.progress) }
     : fetched;
   const order = remote ? resetOrder(userId, localData.progress, remote.progress) : 'merge';
   const settings = mergeSettingsByTime(localData.settings, remote?.settings, defaults);
@@ -218,12 +255,14 @@ export async function syncNow(userId, localData, { defaults = {} } = {}) {
   merged.progress = { ...rest, syncUser: userId, ...(resetAt ? { resetAt, resetUser: userId } : {}) };
 
   const extra = order === 'replace' ? localData.extra : order === 'adopt' ? remoteExtra : mergeExtra(localData.extra, remoteExtra);
-  const wire = extra ? { ...merged, progress: { ...merged.progress, extra } } : merged;
+  const vfp = videosFp(merged.videos);
+  const wire = { ...merged, progress: { ...merged.progress, ...(extra ? { extra: slimExtra(extra) } : {}), ...(vfp ? { videosFp: vfp } : {}) } };
   const keepVideos = Boolean(remote) && !remote.videoColumnMissing && sameJson(merged.videos, remote.videos);
   lastPushed = null;   // 올리다 실패하면 서버에 무엇이 남았는지 모른다 — 다음엔 통째로 받는다
   const { videoColumnMissing, updatedAt } = await pushMerged(userId, wire, { keepVideos });
   /* 방금 올린 것이 서버의 내용이다 — 다음 동기화는 updated_at만 보고 같으면 이걸 쓴다.
      영상 칸을 안 보냈으면(keepVideos) 서버의 영상은 받은 그대로이고, 합친 것과 내용이 같다 */
+  if (!videoColumnMissing && vfp) knownVideos = { userId, fp: vfp, videos: merged.videos };
   if (updatedAt && !videoColumnMissing) {
     lastPushed = {
       userId, updatedAt,
