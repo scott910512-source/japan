@@ -3,7 +3,7 @@ import HunterTutor from '../components/HunterTutor.jsx';
 import QuizRunner from './n3/QuizRunner.jsx';
 import GrammarLecture from './GrammarLecture.jsx';
 import { recordAnswer } from '../lib/n3.js';
-import { buildDrill, drillCounts, lectureById, isBasicLecture, verdictOf, DRILL_SIZE } from '../lib/grammarCourse.js';
+import { buildDrill, drillCounts, lectureById, isBasicLecture, verdictOf, retryQuestions, DRILL_SIZE, RETRY_ROUNDS } from '../lib/grammarCourse.js';
 import { cardOf } from '../lib/adverb.js';
 import { todayKey, VERDICT } from '../lib/review.js';
 import '../styles/n3.css';
@@ -36,7 +36,16 @@ export default function GrammarDrill({ words = [], review = {}, progress, setPro
     if (d.restarted) seen.current = [];
     seen.current = [...seen.current, ...d.questions.map((q) => q.id)];
     setScope(sc);
-    setRound({ n: (round?.n || 0) + 1, questions: d.questions, restarted: d.restarted, short: d.questions.length < DRILL_SIZE, next: d.nextLecture });
+    setRound({ n: (round?.n || 0) + 1, questions: d.questions, restarted: d.restarted, short: d.questions.length < DRILL_SIZE, next: d.nextLecture, checks: d.checks?.length || 0 });
+  };
+  /* ★ 틀린 문법은 다른 문제로 바로 한 번 더 ★ (2026-12-15, 문법 강의 복습과 같은 규칙) — 많아야 RETRY_ROUNDS번.
+     다시 푼 판은 판정 · 누적 점수에 안 넣는다(다시 풀어 맞힌 것은 「알아요」가 아니다) */
+  const startRetry = () => {
+    const qs = last?.retry || [];
+    if (!qs.length) return;
+    seen.current = [...seen.current, ...qs.map((q) => q.id)];
+    setLast(null);
+    setRound({ n: round.n + 1, questions: qs, retry: true, depth: (round.depth || 0) + 1, next: round.next });
   };
   const listen = (id, back = scope) => { setRound(null); setLecture({ id, back }); };
 
@@ -49,7 +58,9 @@ export default function GrammarDrill({ words = [], review = {}, progress, setPro
     });
   };
   const finish = (r) => {
-    setLast(r);
+    const retry = (round?.depth || 0) < RETRY_ROUNDS ? retryQuestions(r.results, { used: seen.current }) : [];
+    setLast({ ...r, retry });
+    if (round?.retry) return;
     setStats((s) => ({ right: s.right + r.right, total: s.total + r.total, rounds: s.rounds + 1 }));
     const agg = {};
     const map = {};
@@ -122,6 +133,8 @@ export default function GrammarDrill({ words = [], review = {}, progress, setPro
   return (
     <div className="gdrill" data-phase="quiz" data-scope={scope} data-round={round.n}>
       <div className="lec-head"><span className="lec-sec">문법 문제 풀이 · {label} · {round.n}번째 판{stats.total ? ` · 지금까지 ${stats.right} / ${stats.total}` : ''}</span></div>
+      {round.retry && <p className="set-note gdrill-retrynote">방금 틀린 문법을 다른 문제로 한 번 더 풀어요.</p>}
+      {round.checks > 0 && <p className="set-note gdrill-checknote">맞혔던 문법도 {round.checks}문제 섞여 있어요 — 아직 기억하는지 가끔 확인해요.</p>}
       {round.restarted && <p className="set-note">이 범위의 문제를 한 바퀴 다 풀었어요 — 처음부터 다시 섞었어요.</p>}
       {round.short && <p className="set-note gdrill-short">강의를 들은 문법이 아직 적어서 {round.questions.length}문제예요. 강의를 더 들으면 문제가 늘어요.</p>}
       <QuizRunner
@@ -132,6 +145,9 @@ export default function GrammarDrill({ words = [], review = {}, progress, setPro
         onQuit={() => (onExit ? onExit() : setRound(null))}
         finishExtra={(
           <div className="gdrill-after">
+            {last?.retry?.length > 0 && (
+              <button type="button" className="submit-btn gdrill-retry" onClick={startRetry}>틀린 문법 다시 풀기 · {last.retry.length}문제 (다른 문제로)</button>
+            )}
             {wrongLectures(last?.results).length > 0 && (
               <div className="lec-tags">
                 <span className="set-note">틀린 문법 강의 다시 듣기:</span>

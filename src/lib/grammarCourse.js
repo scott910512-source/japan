@@ -162,12 +162,18 @@ export function checkLecture(ctx, exclude = []) {
 
 /* ★ 틀린 문법은 바로 한 번 더 ★ 틀린 문제마다 같은 문법의 다른 문제로(이번 판에 안 나온 것 먼저 · 없으면 같은 문제).
    활용은 같고 문제는 바뀐다 — 답을 외워서 맞히지 않게. */
+/* 같은 문법의 다른 문제 — 강의 문제는 그 강의의 문제, 부사는 같은 부사가 답인 문제 */
+function siblingsOf(q) {
+  if (q.ref) return lectureQuestions(q.ref);
+  if (q.adverb) return ADVERB_QS.filter((x) => x.adverb === q.adverb);
+  return [q];
+}
 export function retryQuestions(results, { used = [], rnd = Math.random } = {}) {
   const seen = new Set(used);
   const out = [];
   for (const { q, ok } of results || []) {
-    if (ok || !q?.ref) continue;
-    const fresh = lectureQuestions(q.ref).filter((x) => !seen.has(x.id)).map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    if (ok || !q || (!q.ref && !q.adverb)) continue;
+    const fresh = siblingsOf(q).filter((x) => !seen.has(x.id)).map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     const pick = fresh[0] || q;
     seen.add(pick.id);
     out.push(pick);
@@ -231,6 +237,7 @@ export function courseSummary(ctx) {
  * (범위의 문제를 다 냈으면 처음부터 다시). 부사는 「부사 연습」(lib/adverb.js)의 문제를 그대로 쓴다. */
 
 export const DRILL_SIZE = 20;
+export const CHECK_SHARE = 0.15;   // 한 판에서 맞힌 문법을 다시 확인하는 몫
 const N3_SECTIONS = SECTIONS.filter((s) => s.id === 'ch1' || s.id.startsWith('n3:')).map((s) => s.id);
 export const DRILL_SCOPES = [
   { id: 'basic', label: '기초 (N5)', sections: ['basic'] },
@@ -299,7 +306,19 @@ export function buildDrill({ scope = 'basic', exclude = [], size = DRILL_SIZE, r
      (Efraimidis–Spirakis: 무게가 크면 뽑힐 확률이 크다). 판 안에서 섞는 건 문제 화면이 한다 */
   const wrongFirst = pool.filter((q) => ctx?.n3?.wrong?.[q.id]).map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, Math.ceil(size * 0.6));
   const taken = new Set(wrongFirst.map((q) => q.id));
-  const rest = pool.filter((q) => !taken.has(q.id)).map((q) => [Math.pow(rnd(), 1 / weight(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, size - wrongFirst.length).map((x) => x[1]);
-  const picked = [...wrongFirst, ...rest].map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-  return { questions: picked, restarted, poolSize: full.length, needLecture: null, nextLecture: next };
+  /* ★ 맞힌 문법도 가끔 ★ (2026-12-15) 오답 · 약한 문법이 판을 다 채우면 맞힌 문법은 복습일까지 안 나왔다.
+     한 판에 CHECK_SHARE(15%)만큼은 맞혀서 쉬고 있는 문법(들음 · 안 약함 · 복습일 전)에서 — 오래전에 본 것일수록 잘 뽑힌다 */
+  const checkN = Math.min(Math.ceil(size * CHECK_SHARE), size - wrongFirst.length);
+  const resting = (q) => {
+    if (!q.ref || taken.has(q.id) || ctx?.n3?.wrong?.[q.id]) return false;
+    if (!st.has(q.ref)) st.set(q.ref, lectureStatus(q.ref, ctx));
+    const s = st.get(q.ref);
+    return s.done && !s.weak && !s.due;
+  };
+  const age = (q) => { const d = ctx?.review?.[q.ref]?.lastSeen; return d ? Math.max(1, (Date.parse(ctx.today || todayKey()) - Date.parse(d)) / 864e5) : 30; };
+  const checks = pool.filter(resting).map((q) => [Math.pow(rnd(), 1 / age(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, checkN).map((x) => x[1]);
+  for (const q of checks) taken.add(q.id);
+  const rest = pool.filter((q) => !taken.has(q.id)).map((q) => [Math.pow(rnd(), 1 / weight(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, size - wrongFirst.length - checks.length).map((x) => x[1]);
+  const picked = [...wrongFirst, ...checks, ...rest].map((q) => [rnd(), q]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return { questions: picked, restarted, poolSize: full.length, needLecture: null, nextLecture: next, checks: checks.map((q) => q.id) };
 }
