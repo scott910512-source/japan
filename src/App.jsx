@@ -31,7 +31,7 @@ import { REGION_RULES, REGION_QUIZ_MIN, regionQuizIds, noteRegionExam, PASS_RATI
 import { weakIds, WEAK_KIND } from './lib/weak.js';
 import { noteWeakQuiz, weakQuizState, weakQuizOf } from './lib/weakquiz.js';
 import { MIN_POOL as STREAM_MIN_POOL } from './lib/stream.js';
-import { questsOf, sealQuests, sealedProgress, noteQuest, streamQuestState, randomQuestState, sentenceQuestState, planSentenceQuest, skipSentenceQuest, pickNewSentences, SENTENCE_QUEST_SIZE, grammarQuestState, noteGrammarSet, skipGrammarQuest, lectureQuestState, skipLectureQuest } from './lib/quests.js';
+import { questsOf, sealQuests, sealedProgress, noteQuest, streamQuestState, randomQuestState, sentenceQuestState, planSentenceQuest, skipSentenceQuest, pickNewSentences, isLocalPhrase, LOCAL_PER_DAY, SENTENCE_QUEST_SIZE, grammarQuestState, noteGrammarSet, skipGrammarQuest, lectureQuestState, skipLectureQuest } from './lib/quests.js';
 import { useLecture } from './hooks/useLecture.js';
 import { knownWords, questInfo, applyOutcome, MIN_KNOWN, readRun as readGrammarRun } from './lib/grammarUse.js';
 import { readQuizKeep, clearQuizKeep } from './lib/quizkeep.js';
@@ -532,7 +532,7 @@ export default function App() {
   const startSentenceQuest = useCallback(() => {
     const q = sentenceQuestState(progress, review, newSentenceCards.length > 0, today);
     /* 오늘 배울 문장은 처음 시작할 때 정해 둔다 — 중간에 나갔다 와도 같은 문장을 이어서 배운다 */
-    let ids = q?.ids?.length ? q.ids : pickNewSentences(newSentenceCards, review, SENTENCE_QUEST_SIZE);
+    let ids = q?.ids?.length ? q.ids : pickNewSentences(newSentenceCards, review, SENTENCE_QUEST_SIZE, { favor: isLocalPhrase, favorN: LOCAL_PER_DAY });
     if (!ids.length) { showToast('새로 배울 문장이 아직 없어요'); return; }
     if (!q?.ids?.length) setProgress((p) => ({ ...p, quests: planSentenceQuest(p.quests, ids, today) }));
     const left = ids.filter((id) => review[id]?.lastSeen !== today);

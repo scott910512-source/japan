@@ -92,16 +92,22 @@ export function skipSentenceQuest(prev, skip = true, today = todayKey(), at = Da
   return { ...cur, sentenceSkip: Boolean(skip), sentenceSkipAt: at };
 }
 
+/* ★ 현지 표현은 매일 조금씩 ★ (2026-12-20)
+ * 새 문장은 목록 앞에서부터 꺼낸다. 현지 표현(lc-, data/situations-local.js)은 목록 맨 뒤라 그대로면
+ * 앞의 950문장을 다 본 뒤에야 — 하루 다섯 개씩이면 몇 달 뒤에야 나온다. 그래서 하루 다섯 개 중
+ * LOCAL_PER_DAY개는 현지 표현에서 꺼낸다(남은 게 있을 때만). */
+export const LOCAL_PER_DAY = 2;
+export const isLocalPhrase = (c) => Boolean(c?.id?.startsWith('lc-'));
+
 /* 아직 안 본 문장 중에서 오늘 배울 것을 고른다.
- *   cards — 문장 카드(목표 레벨 안으로 미리 걸러서 넘긴다)  review — 복습 기록 */
-export function pickNewSentences(cards = [], review = {}, size = SENTENCE_QUEST_SIZE) {
-  const out = [];
-  for (const c of cards) {
-    if (out.length >= size) break;
-    if (!c || !c.id || review?.[c.id]?.lastSeen) continue;
-    out.push(c.id);
-  }
-  return out;
+ *   cards — 문장 카드(목표 레벨 안으로 미리 걸러서 넘긴다)  review — 복습 기록
+ *   favor · favorN — 이 조건에 맞는 문장은 차례와 상관없이 favorN개까지 끼워 넣는다(뒤쪽에 붙인다) */
+export function pickNewSentences(cards = [], review = {}, size = SENTENCE_QUEST_SIZE, { favor = null, favorN = 0 } = {}) {
+  const fresh = cards.filter((c) => c && c.id && !review?.[c.id]?.lastSeen);
+  const fav = favor ? fresh.filter(favor).slice(0, Math.min(favorN, size)) : [];
+  const favIds = new Set(fav.map((c) => c.id));
+  const rest = fresh.filter((c) => !favIds.has(c.id)).slice(0, size - fav.length);
+  return [...rest, ...fav].map((c) => c.id);
 }
 
 /* 문장 퀘스트 상태.
