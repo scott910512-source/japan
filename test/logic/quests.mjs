@@ -1,5 +1,5 @@
 /* 오늘의 퀘스트 — 쭉 퀴즈 하루 몫 */
-import { sealQuests, sealedProgress, SEAL, STREAM_QUEST_SIZE, questsOf, noteQuest, streamQuestState, mergeQuests, randomQuestState, SENTENCE_QUEST_SIZE, planSentenceQuest, skipSentenceQuest, pickNewSentences, sentenceQuestState } from '../../src/lib/quests.js';
+import { sealQuests, sealedProgress, SEAL, STREAM_QUEST_SIZE, questsOf, noteQuest, streamQuestState, mergeQuests, randomQuestState, SENTENCE_QUEST_SIZE, isLocalPhrase, LOCAL_PER_DAY, planSentenceQuest, skipSentenceQuest, pickNewSentences, sentenceQuestState } from '../../src/lib/quests.js';
 
 let pass = 0; let fail = 0;
 const ok = (l, c, e) => { if (c) { pass++; console.log('  ✓', l, e !== undefined ? `— ${e}` : ''); } else { fail++; console.log('  ✗', l, e !== undefined ? `— ${e}` : ''); } };
@@ -57,6 +57,12 @@ console.log('\n[ 문장 퀘스트 ]');
   const review = { s0: { lastSeen: '2026-11-01' }, s2: { lastSeen: '2026-11-02' } };
   ok('★ 아직 안 본 문장만 고른다(본 것은 건너뛴다) ★', pickNewSentences(cards, review, 5).join() === 's1,s3,s4,s5,s6');
   ok('모자라면 있는 만큼', pickNewSentences(cards.slice(0, 3), review, 5).join() === 's1');
+  const withLocal = [...cards, { id: 'lc-001' }, { id: 'lc-002' }, { id: 'lc-003' }];
+  const fav = { favor: isLocalPhrase, favorN: LOCAL_PER_DAY };
+  ok('★ 현지 표현은 목록 맨 뒤여도 하루 두 개씩 끼어든다 ★', pickNewSentences(withLocal, review, 5, fav).join() === 's1,s3,s4,lc-001,lc-002');
+  ok('본 현지 표현은 건너뛴다', pickNewSentences(withLocal, { ...review, 'lc-001': { lastSeen: '2026-12-01' } }, 5, fav).join() === 's1,s3,s4,lc-002,lc-003');
+  ok('다른 문장이 다 떨어지면 현지 표현으로 채운다', pickNewSentences([{ id: 's1' }, ...withLocal.slice(-3)], {}, 5, fav).join() === 's1,lc-003,lc-001,lc-002');
+  ok('favor를 안 주면 예전처럼 차례대로', pickNewSentences(withLocal, review, 5).join() === 's1,s3,s4,s5,s6');
   ok('안 본 문장이 없고 시작도 안 했으면 줄이 없다', sentenceQuestState({}, {}, false, T) === null);
   const open = sentenceQuestState({}, {}, true, T);
   ok('시작 전: 0 / 5', open.done === 0 && open.total === 5 && !open.complete && !open.skipped);
