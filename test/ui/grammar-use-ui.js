@@ -94,7 +94,7 @@ const nextQ = async (page) => { await page.locator('.gu-next').click(); await pa
     ok('해설: 정답 · 왜 · 헷갈리는 곳 · 같은 문법 예문', await page.locator('.gu-fb .gu-right').count() === 1 && await page.locator('.gu-fb .gu-tip').count() === 1 && await page.locator('.gu-fb .gu-ex').count() === 1);
     await page.keyboard.press('Enter'); await page.waitForTimeout(200);
     await answer(page, false);
-    ok('틀리면 내 답과 키르아의 설명', await page.locator('.gu-fb .gu-mine').count() === 1 && await page.locator('.gu-fb [data-guide="killua"]').count() === 1);
+    ok('틀리면 내 답과 모찌의 설명', await page.locator('.gu-fb .gu-mine').count() === 1 && await page.locator('.gu-fb [data-guide="mochi"]').count() === 1);
     const before = await cur(page);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('.tabbar').waitFor({ state: 'visible', timeout: 30000 }); await page.waitForTimeout(800);
@@ -173,7 +173,7 @@ const nextQ = async (page) => { await page.locator('.gu-next').click(); await pa
     await answer(page, false); await nextQ(page);
     await answer(page, true); await nextQ(page);
     await answer(page, true); await nextQ(page);
-    ok('★ 2/3 → 키르아가 틀린 곳만 짚는다 ★', (await phase(page)) === 'between' && await page.locator('.gu-between[data-intro="fix"] .gu-fix').count() === 1);
+    ok('★ 2/3 → 모찌가 틀린 곳만 짚는다 ★', (await phase(page)) === 'between' && await page.locator('.gu-between[data-intro="fix"] .gu-fix').count() === 1);
     await page.locator('.gu-start').click();
     const { r } = await cur(page);
     ok('추가 확인 2문제(새 문장)', r.stages[1].name === 'follow' && r.stages[1].qs.length === 2 && r.stages[1].qs.every((q) => !r.stages[0].qs.some((d) => d.full === q.full)));
@@ -183,13 +183,13 @@ const nextQ = async (page) => { await page.locator('.gu-next').click(); await pa
     await ctx.close();
   }
 
-  console.log('\n[ 반복 학습 — 0~1/3 → 윙의 설명 · 연습 5 · 끝 ]');
+  console.log('\n[ 반복 학습 — 0~1/3 → 후쿠의 설명 · 연습 5 · 끝 ]');
   {
     const { page, ctx } = await boot(browser, { gu: REPEAT_GU });
     await page.locator('.tdq-row', { hasText: '외운 단어로 문법 활용' }).click();
     await page.locator('.gu-start').click();
     for (let i = 0; i < 3; i += 1) { await answer(page, false); await nextQ(page); }
-    ok('★ 0/3 → 윙의 원리 설명(즈시의 질문) ★', (await phase(page)) === 'between' && await page.locator('.gu-between [data-guide="wing"]').count() === 1);
+    ok('★ 0/3 → 후쿠의 원리 설명(모찌의 질문) ★', (await phase(page)) === 'between' && await page.locator('.gu-between [data-guide="fuku"]').count() === 1);
     await page.locator('.gu-start').click();
     const { r } = await cur(page);
     ok('기본 연습 5문제', r.stages[1].name === 'practice' && r.stages[1].qs.length === 5);

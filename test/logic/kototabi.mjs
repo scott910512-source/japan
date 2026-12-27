@@ -29,6 +29,14 @@ check('화면 · 매니페스트에 옛 작품 이름이 없다', () => {
   }
   assert.deepEqual(hits, []);
 });
+check('검사도 옛 캐릭터 이름 · id를 기대하지 않는다(화면엔 이제 안 나온다)', () => {
+  const me = 'test/logic/kototabi.mjs';
+  const hits = walk('test').filter((f) => /\.(js|mjs)$/.test(f) && f !== me).flatMap((f) => {
+    const s = readFileSync(f, 'utf8');
+    return ['키르아', '크라피카', '레오리오', '히소카', '네테로', '사토츠', '즈시', '윙의', 'data-guide="gon"', 'data-guide="killua"', 'data-guide="wing"', "=== 'gon'"].filter((w) => s.includes(w)).map((w) => `${f}: ${w}`);
+  });
+  assert.deepEqual(hits, []);
+});
 check('옛 작품의 그림 파일이 없다(캐릭터 폴더 · H×H 아이콘)', () => {
   assert.equal(existsSync('src/assets/hunter/characters'), false);
   const files = [...walk('src'), ...walk('public')].map((f) => f.toLowerCase());
