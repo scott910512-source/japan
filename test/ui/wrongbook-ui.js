@@ -77,9 +77,9 @@ async function boot(browser, progress) {
   await page.locator('.subscreen.open .mistake-start').click();
   await page.waitForTimeout(300);
   ok('다시 시험이 이 화면에서 돈다', await page.locator('.subscreen.open .mistake-retest').count() === 1);
-  /* ★ 푸는 동안에도 곤이 말해 준다 ★ */
-  ok('★ 답을 내기 전에 곤이 지난번 고른 답을 짚어 준다 ★', (await page.locator('.mistake-retest .hunter-tutor').getAttribute('data-guide')) === 'gon' && (await page.locator('.mistake-retest .hunter-tutor').innerText()).includes('지난번엔'));
-  ok('정답은 곤이 말하지 않는다', !(await page.locator('.mistake-retest .hunter-tutor').innerText()).includes('정답'));
+  /* ★ 푸는 동안에도 코토가 말해 준다 ★ */
+  ok('★ 답을 내기 전에 코토가 지난번 고른 답을 짚어 준다 ★', (await page.locator('.mistake-retest .hunter-tutor').getAttribute('data-guide')) === 'koto' && (await page.locator('.mistake-retest .hunter-tutor').innerText()).includes('지난번엔'));
+  ok('정답은 코토가 말하지 않는다', !(await page.locator('.mistake-retest .hunter-tutor').innerText()).includes('정답'));
   await page.locator('.mistake-options button').first().click();
   await page.waitForTimeout(400);
   ok('답을 내면 해설 카드가 뜬다', await page.locator('.mistake-feedback .hunter-tutor').count() === 1);

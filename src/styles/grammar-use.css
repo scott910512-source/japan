@@ -1,6 +1,6 @@
 /* 외운 단어로 문법 활용 — screens/GrammarUse.jsx */
 .gu { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
-.gu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-right: 54px; }   /* 오른쪽 위 곤 질문 단추 자리 */
+.gu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-right: 54px; }   /* 오른쪽 위 코토 질문 단추 자리 */
 .gu-head b { font-size: 17px; }
 .gu-count { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
 .gu-bar { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }

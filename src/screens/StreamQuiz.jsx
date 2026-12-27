@@ -195,7 +195,7 @@ export default function StreamQuiz({
     if (phase !== 'run' || checkpoint || !answered || answered.verdict !== 'correct' || holdForReview || keyboard) return undefined;
     /* 직접 쓴 답은 알아서 넘기지 않는다 — 맞았다는 표시와 설명을 보고 직접 넘긴다(단어 시험과 같다) */
     if (cur?.q?.mode === 'typing') return undefined;
-    timer.current = setTimeout(() => { if (!sheetOpen()) advance(); }, AUTO_NEXT_MS);   // 곤에게 묻는 창이 열려 있으면 저절로 안 넘긴다
+    timer.current = setTimeout(() => { if (!sheetOpen()) advance(); }, AUTO_NEXT_MS);   // 코토에게 묻는 창이 열려 있으면 저절로 안 넘긴다
     return () => clearTimeout(timer.current);
   }, [phase, checkpoint, answered, holdForReview, advance, keyboard]);
 

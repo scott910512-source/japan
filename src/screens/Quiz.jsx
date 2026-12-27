@@ -440,7 +440,7 @@ function QuizRun({ run, pool, allWords = [], settings, onSound, onRun, onQuit, o
        다음 문제로 넘어가서 맞았는지조차 알 수 없었다. 맞았다는 표시와 읽는 법 · 예문을 보여 주고 직접 넘기게 한다. */
     if (q?.type !== QUIZ_TYPE.CHOICE) return undefined;
     const speaking = settings.autoTTS && q?.dir === QUIZ_DIR.KO_JP;
-    /* 곤에게 묻는 창이 열려 있으면 저절로 안 넘긴다 — 묻던 문제가 사라지면 안 된다 */
+    /* 코토에게 묻는 창이 열려 있으면 저절로 안 넘긴다 — 묻던 문제가 사라지면 안 된다 */
     const timer = setTimeout(() => { if (!sheetOpen()) next(); }, speaking ? AUTO_NEXT_SPEAK_MS : AUTO_NEXT_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

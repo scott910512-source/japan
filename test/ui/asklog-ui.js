@@ -1,4 +1,4 @@
-/* 곤에게 물어본 것 — 내 학습 탭의 줄 · 모아 보기 · 찾기 · 많이 물어본 낱말 · 글 파일 내보내기 (screens/AskLog.jsx) */
+/* 코토에게 물어본 것 — 내 학습 탭의 줄 · 모아 보기 · 찾기 · 많이 물어본 낱말 · 글 파일 내보내기 (screens/AskLog.jsx) */
 import { existsSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { goTab } from './_nav.js';
@@ -35,7 +35,7 @@ const ASKS = Array.from({ length: 180 }, (_, i) => ({
   console.log('\n[ 내 학습 탭의 줄 ]');
   await goTab(page, '내 학습');
   const row = page.locator('.me-row[data-row="asks"]');
-  ok('★ 「곤에게 물어본 것」 줄 · 모은 수 ★', await row.count() === 1 && (await row.innerText()).includes('180'), (await row.innerText().catch(() => '')).replace(/\s+/g, ' '));
+  ok('★ 「코토에게 물어본 것」 줄 · 모은 수 ★', await row.count() === 1 && (await row.innerText()).includes('180'), (await row.innerText().catch(() => '')).replace(/\s+/g, ' '));
   await row.click();
   await page.locator('.asklog').waitFor({ timeout: 10000 });
 
@@ -56,7 +56,7 @@ const ASKS = Array.from({ length: 180 }, (_, i) => ({
   console.log('\n[ 내보내기 ]');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.al-md').click()]);
   const text = readFileSync(await dl.path(), 'utf8');
-  ok('★ 글 파일(.md)로 내려받는다 — 질문 · 답 · 많이 물어본 낱말 ★', /\.md$/.test(dl.suggestedFilename()) && text.includes('# 곤에게 물어본 것 — 180개') && text.includes('질문: 食べている는 뭐야?') && text.includes('많이 물어본 낱말'), dl.suggestedFilename());
+  ok('★ 글 파일(.md)로 내려받는다 — 질문 · 답 · 많이 물어본 낱말 ★', /\.md$/.test(dl.suggestedFilename()) && text.includes('# 코토에게 물어본 것 — 180개') && text.includes('질문: 食べている는 뭐야?') && text.includes('많이 물어본 낱말'), dl.suggestedFilename());
   const [dj] = await Promise.all([page.waitForEvent('download'), page.locator('.al-json').click()]);
   ok('JSON으로도', JSON.parse(readFileSync(await dj.path(), 'utf8')).asks.length === 180);
   ok('가로로 넘치지 않는다', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

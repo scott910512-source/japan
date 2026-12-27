@@ -6,7 +6,7 @@
  *   · 화면(HunterDashboard)과 승급시험 진입(App)이 같은 정의를 본다
  *
  * ★ 세 가지는 서로 다른 말이다 ★
- *   헌터 XP · 레벨   학습 활동의 보상(lib/hunter.js). 여기와 상관없다 — XP가 높다고 지역이 클리어되지 않는다
+ *   여행 XP · 레벨   학습 활동의 보상(lib/hunter.js). 여기와 상관없다 — XP가 높다고 지역이 클리어되지 않는다
  *   지역 승급         이 파일. 필수 수련을 채우고 승급시험을 통과해야 한다
  *   N3 준비도         영역별 학습·평가 기록(lib/n3.js readinessOf). 지역 클리어와 같은 수치가 아니다
  *
@@ -42,7 +42,7 @@ export const REGION_RULES = [
       { id: 'w', kind: 'words', level: 'N5', target: 30, label: '확인한 N5 단어', unit: '개', go: { menu: 'words' } },
       { id: 'g', kind: 'grammar', target: 3, label: '기초 문법', unit: '꼭지', go: { menu: 'grammar' } },
     ],
-    exam: { source: 'region', label: '쿠쿠루 확인 퀴즈', level: 'N5', count: 15 },
+    exam: { source: 'region', label: '후쿠오카 관문 시험', level: 'N5', count: 15 },
   },
   {
     id: 'whale', level: 'N5',
@@ -51,7 +51,7 @@ export const REGION_RULES = [
       { id: 'w', kind: 'words', level: 'N5', target: 100, label: '확인한 N5 단어', unit: '개', go: { menu: 'kiju' } },
       { id: 'r', kind: 'rpg', target: 1, label: '통과한 상황 대화', unit: '개', go: { menu: 'rpg' } },
     ],
-    exam: { source: 'region', label: '기린섬 확인 퀴즈', level: 'N5', count: 20 },
+    exam: { source: 'region', label: '히로시마 관문 시험', level: 'N5', count: 20 },
   },
   {
     id: 'heavens', level: 'N4',
@@ -69,7 +69,7 @@ export const REGION_RULES = [
       { id: 'w', kind: 'words', level: 'N4', target: 150, label: '확인한 N4 단어', unit: '개', go: { menu: 'stream' } },
       { id: 'r', kind: 'rpg', target: 3, label: '통과한 상황 대화', unit: '개', go: { menu: 'rpg' } },
     ],
-    exam: { source: 'region', label: '헌터시험장 확인 퀴즈', level: 'N4', count: 20 },
+    exam: { source: 'region', label: '오사카 관문 시험', level: 'N4', count: 20 },
   },
   {
     id: 'yorknew', level: 'N3',

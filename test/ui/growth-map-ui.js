@@ -64,7 +64,7 @@ async function boot(browser, progress, revw, extraSettings = {}) {
   const errors = [];
   const page = await boot(browser, PROGRESS, review, { levels: ['N3'] });
   page.on('pageerror', (e) => errors.push(e.message));
-  const homeTabs = page.getByRole('tablist', { name: '헌터 홈 화면' });
+  const homeTabs = page.getByRole('tablist', { name: '홈 화면' });
 
   console.log('\n[ 성장 지도 ]');
   ok('홈 탭은 오늘 · 지도 · 기록 셋 (오답 탭 없음)', await homeTabs.getByRole('tab').count() === 3 && await homeTabs.getByRole('tab', { name: /^오답/ }).count() === 0);
@@ -77,11 +77,11 @@ async function boot(browser, progress, revw, extraSettings = {}) {
   ok('기초 문법 3/3꼭지', (await d.locator('[data-req="g"] strong').innerText()).replace(/\s/g, '').startsWith('3/3'));
   ok('★ 수련을 채웠어도 시험 전엔 「실력 확인 전」 — 클리어가 아니다 ★', dt.includes('실력 확인 전') && (await d.getAttribute('data-phase')) === 'exam');
   ok('승급시험 조건과 통과 기준이 적혀 있다', dt.includes('응시 조건') && dt.includes('80%'));
-  ok('다음 행동 버튼: 승급시험 보기', await d.locator('.hunter-exam-go:not([disabled])').first().innerText().then((t) => t.includes('승급시험')));
-  ok('지도 핀에 수련 2/2', (await page.locator('.hunter-region').first().innerText()).includes('수련 2/2'));
+  ok('다음 행동 버튼: 관문 시험 보기', await d.locator('.hunter-exam-go:not([disabled])').first().innerText().then((t) => t.includes('관문 시험')));
+  ok('지도 핀에 수련 2/2', (await page.locator('.hunter-region').first().innerText()).includes('학습 2/2'));
   await page.locator('.hunter-region').nth(1).click();
   const d2 = await page.locator('.hunter-region-detail').innerText();
-  ok('다음 지역은 아직 수련 중 — 30/100개, 남은 수련이 단위와 함께', d2.replace(/\s/g, '').includes('30/100개') && d2.includes('남은 수련'));
+  ok('다음 지역은 아직 수련 중 — 30/100개, 남은 수련이 단위와 함께', d2.replace(/\s/g, '').includes('30/100개') && d2.includes('남은 학습'));
   ok('★ 시험을 안 본 지역은 클리어로 안 센다 ★', await page.locator('.hunter-region.cleared').count() === 0);
   ok('XP와 지역 승급은 다르다고 안내한다', (await page.locator('.hunter-panel.hunter-license, .hunter-world').first().innerHTML()).length > 0);
 
@@ -150,13 +150,13 @@ async function boot(browser, progress, revw, extraSettings = {}) {
   console.log('\n[ 승급시험을 통과한 기록 ]');
   const passed = { ...PROGRESS, regions: { kukuroo: { exam: { best: 0.9, last: 0.9, right: 14, total: 15, tries: 1, at: 1, day: today } } } };
   const p2 = await boot(browser, passed, review, { levels: ['N3'] });
-  const tabs2 = p2.getByRole('tablist', { name: '헌터 홈 화면' });
+  const tabs2 = p2.getByRole('tablist', { name: '홈 화면' });
   await tabs2.getByRole('tab', { name: /^지도/ }).click();
   await p2.waitForTimeout(500);
   await p2.locator('.hunter-region').nth(0).click();
   ok('★ 필수 수련 + 시험 통과 = 지역 클리어 ★', await p2.locator('.hunter-region.cleared').count() === 1 && (await p2.locator('.hunter-region-detail').getAttribute('data-phase')) === 'cleared');
   ok('통과 기록이 최고 점수와 함께 보인다', (await p2.locator('.hunter-exam').innerText()).includes('최고 90% · 통과'));
-  ok('다음 추천 지역은 클리어하지 않은 첫 지역', (await p2.locator('.hunter-region.recommended').innerText()).includes('기린섬'));
+  ok('다음 추천 지역은 클리어하지 않은 첫 지역', (await p2.locator('.hunter-region.recommended').innerText()).includes('히로시마'));
   await p2.close();
   await browser.close();
   console.log(`\n통과 ${pass} / 실패 ${fail}`);

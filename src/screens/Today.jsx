@@ -10,7 +10,7 @@ import { goalTotal } from '../lib/daily.js';
 import { goalOf, n3Included } from '../lib/goal.js';
 import HunterDashboard from '../components/HunterDashboard.jsx';
 
-/* 헌터 홈의 일일 학습 패널. 계획과 저장된 세션은 기존 엔진을 그대로 쓴다.
+/* 홈의 일일 학습 패널. 계획과 저장된 세션은 기존 엔진을 그대로 쓴다.
  * 앱을 켠 사람이 3초 안에
  * 알아야 하는 건 두 가지다 — 얼마나 남았나 · 어디를 누르나.
  *
@@ -249,7 +249,7 @@ export default function Today({
         <section className="td-quest" aria-labelledby="tdq-title">
           <div className="tdq-head">
             <div>
-              <small>HUNTER QUEST</small>
+              <small>TODAY'S MISSION</small>
               <h2 id="tdq-title">오늘의 퀘스트</h2>
             </div>
             <b className="tdq-score">{missionDone}<span> / </span>{missions.length}</b>

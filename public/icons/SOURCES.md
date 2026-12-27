@@ -1,13 +1,7 @@
-# H×H / Gon installation icons
+# ことたび 앱 아이콘
 
-Gon artwork is reused without redrawing from the existing project asset
-`src/assets/hunter/characters/gon.png`, sourced from the
-[official NEN×IMPACT character page](https://hunterhunter-ni.bushiroad.com/character/gon/).
-Original characters and artwork belong to their respective rights holders.
+모든 아이콘은 이 저장소에서 직접 그린 그림이다(외부 캐릭터 · 사진 없음).
+원본은 `src/data/characters.js`의 `logoSvg()`(코토 — 여우 얼굴) 하나이고,
+`npx vite-node tools/render-icons.mjs`로 설치용 PNG(32 · 180 · 192 · 512, 마스커블 512)와 SVG 파비콘을 다시 만든다.
 
-The icon layout, aura and H×H lettering are repo-native SVG in
-`src/assets/hunter/hxh-gon-icon.svg`. Regenerate the committed PNG installation
-sizes and standalone SVG favicon using `node tools/render-hunter-icons.mjs`.
-
-The full-bleed 512px maskable icon keeps the face and H×H lettering in the central
-safe area. The 180px PNG is used by iOS home-screen installation.
+마스커블 512는 안드로이드가 동그랗게 잘라도 얼굴이 안 잘리게 여백을 넉넉히 뒀다.

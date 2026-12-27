@@ -23,7 +23,7 @@ import { BUILTIN_STORIES } from '../data/stories.js';
  * ★ 듣는 화면은 화면을 통째로 쓴다 ★ 앱 머리와 뒤로 줄이 화면의 삼분의 일을 차지해서 글이 두세 줄밖에 안 보였다.
  * 듣는 동안은 body에 따로 붙여(portal) 글을 크게 보여 준다. 가로로 눕혀도 된다.
  *   · 문장을 한 번 누르면 그 문장의 해석과, 앱 사전에 있는 낱말의 뜻이 아래에 뜬다(재생은 그대로 간다)
- *   · 꾹 누르거나 두 번 누르면 그 문장(낱말을 골랐으면 그 낱말)을 붙여 곤에게 묻는 창이 열린다
+ *   · 꾹 누르거나 두 번 누르면 그 문장(낱말을 골랐으면 그 낱말)을 붙여 코토에게 묻는 창이 열린다
  *
  * 글은 앱에 들어 있지 않다. 사용자가 파일로 불러온 것만 그 사람의 기기와 계정에 남는다(lib/story.js).
  * 묶음(store = { list, removed })은 App이 들고 있다 — 동기화에 실어야 다른 기기에도 뜬다. */
@@ -55,7 +55,7 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
   const [run, setRun] = useState(null);          // { id, at, playing, tick }
   const [phase, setPhase] = useState('jp');      // jp | again | ko
   const [sel, setSel] = useState(null);          // 눌러서 고른 문장 번호(해석 · 낱말 뜻을 보여 준다)
-  const [asking, setAsking] = useState({ open: false, card: null });   // 곤에게 묻기 — 문장(또는 고른 낱말)을 붙여서
+  const [asking, setAsking] = useState({ open: false, card: null });   // 코토에게 묻기 — 문장(또는 고른 낱말)을 붙여서
   const fileRef = useRef(null);
   const sleep = useRef(null);
   if (!sleep.current) sleep.current = sleepers();
@@ -150,7 +150,7 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
   const toggle = () => setRun((r) => (r ? { ...r, playing: !r.playing, tick: r.tick + 1 } : r));
   const quit = () => { sleep.current.clear(); stopSpeaking(); setRun(null); setSel(null); setAsking((a) => ({ ...a, open: false })); };
 
-  /* ── 문장 누르기 ── 한 번: 해석 · 낱말 뜻 / 꾹 누르기 · 두 번: 곤에게 묻기 */
+  /* ── 문장 누르기 ── 한 번: 해석 · 낱말 뜻 / 꾹 누르기 · 두 번: 코토에게 묻기 */
   const glossIndex = useMemo(() => buildGlossIndex(words), [words]);
   const selLine = sel !== null ? flat[sel] : null;
   const selWords = useMemo(() => (selLine ? glossSentence(selLine.jp, glossIndex) : []), [selLine, glossIndex]);
@@ -283,13 +283,13 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
 
         <div className="sl-bar">
           {selLine ? (
-            /* 고른 문장 — 해석과 낱말 뜻. 재생은 그대로 가고, 여기서 그 문장부터 듣거나 곤에게 물을 수 있다 */
+            /* 고른 문장 — 해석과 낱말 뜻. 재생은 그대로 가고, 여기서 그 문장부터 듣거나 코토에게 물을 수 있다 */
             <div className="sl-pick" data-at={sel}>
               <div className="sl-pickhead">
                 <span>{sel + 1}번째 문장{selLine.who ? ` · ${selLine.who}` : ''}</span>
                 <button type="button" className="sl-pickx" onClick={() => setSel(null)} aria-label="해석 닫기">✕</button>
               </div>
-              <div className="sl-ko" lang="ko">{selLine.ko || '이 문장은 해석이 없는 파일이에요. 곤에게 물어볼 수 있어요.'}</div>
+              <div className="sl-ko" lang="ko">{selLine.ko || '이 문장은 해석이 없는 파일이에요. 코토에게 물어볼 수 있어요.'}</div>
               {selWords.length > 0 && (
                 <div className="sl-gloss" aria-label="문장 속 낱말">
                   {selWords.map((g) => <span key={g.id} className="sl-g"><b lang="ja">{g.jp}</b>{g.kana && g.kana !== g.jp && <i lang="ja">{g.kana}</i>}{g.mean}</span>)}
@@ -297,7 +297,7 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
               )}
               <div className="sl-pickbtns">
                 <button type="button" className="ghost-btn sl-from" onClick={() => { const at = sel; setSel(null); jump(at); }}>여기부터 듣기</button>
-                <button type="button" className="ghost-btn sl-askbtn" onClick={() => openAsk(sel)}>곤에게 묻기</button>
+                <button type="button" className="ghost-btn sl-askbtn" onClick={() => openAsk(sel)}>코토에게 묻기</button>
               </div>
             </div>
           ) : (
@@ -305,7 +305,7 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
           )}
           <div className="sl-status" role="status">
             {!run.playing ? '잠시 멈춤' : phase === 'ko' ? '해석' : phase === 'again' ? '한 번 더' : '듣는 중'}
-            <span className="sl-hint"> · 문장을 누르면 해석, 꾹 누르면 곤에게 묻기</span>
+            <span className="sl-hint"> · 문장을 누르면 해석, 꾹 누르면 코토에게 묻기</span>
           </div>
           <div className="sl-controls">
             <button className="ghost-btn sl-prev" onClick={() => { setSel(null); jump(run.at - 1); }} disabled={run.at === 0} aria-label="이전 문장">이전</button>
@@ -321,12 +321,12 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
           </div>
         </div>
 
-        {/* 곤에게 묻기 — 고른 문장(또는 낱말)이 창 위에 작게 붙는다. 기록과 창은 다른 화면의 것과 같다 */}
+        {/* 코토에게 묻기 — 고른 문장(또는 낱말)이 창 위에 작게 붙는다. 기록과 창은 다른 화면의 것과 같다 */}
         <AskSheet
           open={asking.open}
           card={asking.card}
-          guide="gon"
-          title="곤에게 물어보기"
+          guide="koto"
+          title="코토에게 물어보기"
           settings={settings}
           history={asks}
           onHistory={onAsks || (() => {})}
@@ -346,7 +346,7 @@ export default function StoryListen({ store = EMPTY, setStore, onActivity, onToa
     <div className="story sl-setup">
       <p className="vd-note" style={{ marginTop: 0 }}>
         긴 글 한 편을 처음부터 끝까지 이어서 들어요. 듣는 동안은 화면을 통째로 써서 글을 크게 보여 줘요.
-        문장을 누르면 해석과 낱말 뜻이 뜨고, 꾹 누르면 그 문장으로 곤에게 물어볼 수 있어요.
+        문장을 누르면 해석과 낱말 뜻이 뜨고, 꾹 누르면 그 문장으로 코토에게 물어볼 수 있어요.
       </p>
 
       {stories.length === 0 ? (

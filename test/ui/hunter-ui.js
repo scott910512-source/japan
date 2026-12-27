@@ -25,7 +25,7 @@ try {
   await page.locator('.gate-offline').waitFor({ timeout: 15000 });
   await page.locator('.gate-offline').click();
   await page.locator('.hunter-home').waitFor();
-  const homeTabs = page.getByRole('tablist', { name: '헌터 홈 화면' });
+  const homeTabs = page.getByRole('tablist', { name: '홈 화면' });
   const tab = (name) => homeTabs.getByRole('tab', { name: new RegExp(`^${name}`) });
   assert.equal(await page.locator('.hunter-tabpanel:visible').count(), 1); pass++;
   assert.equal(await tab('오늘').getAttribute('aria-selected'), 'true'); pass++;
@@ -58,15 +58,15 @@ try {
   await goTab(page, '오늘', 100);
   assert.equal(await tab('오늘').getAttribute('aria-selected'), 'true'); pass++;
   await tab('기록').click();
-  await page.locator('.hunter-guides button').filter({ hasText: '키르아' }).click();
-  assert.match(await page.locator('.hunter-welcome').innerText(), /키르아/); pass++;
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_settings_v1')).hunterGuide), 'killua'); pass++;
+  await page.locator('.hunter-guides button').filter({ hasText: '모찌' }).click();
+  assert.match(await page.locator('.hunter-welcome').innerText(), /모찌/); pass++;
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('jp_manabu_settings_v1')).hunterGuide), 'mochi'); pass++;
   await page.getByRole('button', { name: '배지 보기', exact: true }).click();
   assert.equal(await page.locator('.hunter-badges .earned, .hunter-badges .locked').count(), 6); pass++;
   assert.equal(await page.locator('.hunter-welcome img').count(), 1); pass++;
   await context.setOffline(false);
   // Force an actual asset load after the offline check and keep screenshots optional in CI.
-  await page.locator('.hunter-guides button').filter({ hasText: /^곤$/ }).click();
+  await page.locator('.hunter-guides button').filter({ hasText: /^코토/ }).click();
   await tab('오늘').click();
   assert.equal(await page.locator('.hunter-quick-fold').getAttribute('open'), null); pass++;
   await page.locator('.hunter-quick-fold > summary').click();
@@ -93,7 +93,7 @@ try {
   await goTab(page, '학습');
   if (process.env.HUNTER_SCREENSHOTS) await page.screenshot({ path: '.qa/hunter-study-mobile.png' });
   assert.equal(await page.locator('.hunter-appbar').isVisible(), true); pass++;
-  await page.getByRole('button', { name: '헌터 홈으로', exact: true }).click();
+  await page.getByRole('button', { name: '홈으로', exact: true }).click();
   assert.equal(await tab('오늘').getAttribute('aria-selected'), 'true'); pass++;
   assert.deepEqual(errors, []); pass++;
   console.log(`통과 ${pass} / 실패 0`);

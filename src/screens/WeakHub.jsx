@@ -14,7 +14,7 @@ export default function WeakHub({
   const total = weakWords + weakGrammar;
   return (
     <>
-      <HunterTutor guide="killua" scene="arena" mood="encourage" title="약점부터 하나씩" line={total ? '자주 틀리거나 금방 잊는 것부터 모았어. 가장 약한 것부터 다른 문제로 다시 확인해 보자.' : '지금은 약한 곳이 안 보여. 이대로 꾸준히 가자.'} compact />
+      <HunterTutor guide="mochi" scene="arena" mood="encourage" title="약점부터 하나씩" line={total ? '자주 틀리거나 금방 잊는 것부터 모았어. 가장 약한 것부터 다른 문제로 다시 확인해 보자.' : '지금은 약한 곳이 안 보여. 이대로 꾸준히 가자.'} compact />
       <div className="card wk-sum" data-words={weakWords} data-grammar={weakGrammar}>
         <div className="wk-head"><span>지금 약한 것</span><b>{total}<small>개</small></b></div>
         <div className="set-note">취약 단어 {weakWords}개 · 취약 문법 {weakGrammar}개</div>

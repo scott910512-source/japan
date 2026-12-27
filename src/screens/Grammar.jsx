@@ -77,7 +77,7 @@ export default function Grammar({ words, progress, onProgress, onAttempt }) {
             <h4>{run.review ? '오답 복습 완료' : `${run.questions.length}문제 세트 완료`}</h4>
             <strong>{right} / {results.length}</strong><p>정답 {right}개 · 오답 {wrong.length}개 · {Math.round(right / results.length * 100)}점</p>
           </div>
-          <HunterTutor guide={wrong.length ? 'killua' : 'wing'} scene="arena" mood={wrong.length ? 'encourage' : 'celebrate'} title="결과 돌아보기" line={wrong.length ? `이번에 틀린 ${wrong.length}문제만 다시 풀 수 있어. 새 문제가 끝없이 이어지지는 않아.` : '이번 세트를 마쳤어! 새 세트를 고르거나 여기서 끝내면 돼.'} compact />
+          <HunterTutor guide={wrong.length ? 'mochi' : 'fuku'} scene="arena" mood={wrong.length ? 'encourage' : 'celebrate'} title="결과 돌아보기" line={wrong.length ? `이번에 틀린 ${wrong.length}문제만 다시 풀 수 있어. 새 문제가 끝없이 이어지지는 않아.` : '이번 세트를 마쳤어! 새 세트를 고르거나 여기서 끝내면 돼.'} compact />
           {wrong.length > 0 && <div className="grammar-wrong-list"><h4>틀린 문제 {wrong.length}개</h4>{wrong.map(({ question: q, chosen }) => <div className="card" key={q.id}>
             <b><span lang="ja">{q.word.kanji || q.word.kana}</span> · {FORM_LABELS[q.formKey]}</b>
             <p>내 답: <span lang="ja">{chosen}</span><br />정답: <span lang="ja">{q.answer}</span></p>
@@ -94,7 +94,7 @@ export default function Grammar({ words, progress, onProgress, onAttempt }) {
           <div className="grammar-quiz-progress" aria-live="polite"><b>{run.review ? '오답 복습' : '문법 퀴즈'} · 현재 {run.at + 1} / {run.questions.length}문제</b><span>답 확인 {results.length} / {run.questions.length}</span></div>
           <progress className="grammar-progress" aria-label="답을 확인한 문제 수" max={run.questions.length} value={results.length} />
           <div className="sub">{run.review ? '틀린 문제만 다시 풀어요. 이 세트도 끝나면 결과를 보여드려요.' : '한 세트를 마치면 결과가 나와요. 다음 세트는 직접 선택할 때만 시작해요.'}</div>
-          <HunterTutor guide="wing" scene="arena" title="활용의 원리" line="아래 규칙에서 동사의 갈래와 바뀌는 부분을 먼저 찾아보자." peer={{ guide: 'zushi', line: '같은 뜻도 정중한 말과 보통 말로 나눠서 확인할게요.' }} compact>
+          <HunterTutor guide="fuku" scene="arena" title="활용의 원리" line="아래 규칙에서 동사의 갈래와 바뀌는 부분을 먼저 찾아보자." peer={{ guide: 'mochi', line: '같은 뜻도 정중한 말과 보통 말로 나눠서 확인할게요.' }} compact>
             <table className="ruletable"><tbody>{module.rules.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
           </HunterTutor>
           <div className="quiz-q"><span lang="ja">{question.word.kanji || question.word.kana}({question.word.kana})</span>의 {FORM_LABELS[question.formKey]}은?</div>

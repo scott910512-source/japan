@@ -172,7 +172,7 @@ export default function GrammarUse({
   if (run.phase === 'empty') {
     return (
       <div className="gu gu-empty" ref={scope} data-phase="empty">
-        <HunterTutor guide="gon" scene="island" mood="encourage" title="외운 단어로 문법 활용" line={run.reason} compact />
+        <HunterTutor guide="koto" scene="island" mood="encourage" title="외운 단어로 문법 활용" line={run.reason} compact />
         {run.needWords && onNeedWords && <button className="submit-btn gu-needwords" onClick={onNeedWords}>새로 배우기로 단어 익히기</button>}
         <div className="gu-actions">
           {next && <button className="ghost-btn" onClick={() => finishAndClose(next.go)}>다음: {next.label}</button>}
@@ -233,7 +233,7 @@ function Intro({ run, g, onStart }) {
       : `「${g?.title}」 기초 확인 ${DIAG_SIZE}문제예요. 다 맞히면 바로 통과, 하나 틀리면 추가 확인 ${FOLLOW_SIZE}문제, 더 틀리면 짧은 설명 뒤에 연습 ${PRACTICE_SIZE}문제예요.`;
   return (
     <div className="gu-intro">
-      <HunterTutor guide="zushi" scene="arena" mood="explain" title="외운 단어로 문법 활용"
+      <HunterTutor guide="mochi" scene="arena" mood="explain" title="외운 단어로 문법 활용"
         line={run.mode === 'retry' ? '해설을 봤으니 이번엔 다른 문장으로! 같은 문법인데 단어와 모양이 바뀌어요.' : run.mode === 'repeat' ? '아는 단어로 만든 문장에서 이 문법을 정말 쓸 수 있는지 볼게요. 힌트 없이 먼저 풀어 봐요!' : '문법은 사람마다 아는 곳이 달라요. 먼저 어디까지 아는지 같이 재 봐요!'} compact />
       <p className="gu-what">{what}</p>
       <p className="set-note">외운 단어 {run.knownCount}개로 만든 문장이에요 · {TIER_LABEL[3]} · {TIER_LABEL[2]}를 먼저 써요.</p>
@@ -255,7 +255,7 @@ function Between({ run, stage, g, onStart }) {
   return (
     <div className="gu-between" data-intro={stage.intro}>
       {stage.intro === 'fix' ? (
-        <HunterTutor guide="killua" scene="arena" mood="encourage" title={`기초 확인 ${stageScore(diag).right} / ${DIAG_SIZE}`} line="거의 됐어. 틀린 곳만 짚고 새 문장 두 개로 한 번 더 확인하자." compact>
+        <HunterTutor guide="mochi" scene="arena" mood="encourage" title={`기초 확인 ${stageScore(diag).right} / ${DIAG_SIZE}`} line="거의 됐어. 틀린 곳만 짚고 새 문장 두 개로 한 번 더 확인하자." compact>
           {wrong.map(({ q, a }) => (
             <div key={q.qid} className="gu-fix">
               <div lang="ja" className="gu-fix-jp">{q.full}</div>
@@ -264,8 +264,8 @@ function Between({ run, stage, g, onStart }) {
           ))}
         </HunterTutor>
       ) : (
-        <HunterTutor guide="wing" scene="arena" mood="explain" title={`${g?.title} — 원리부터`} line={g?.rule}
-          peer={{ guide: 'zushi', line: '한국어랑 어디가 달라요?' }}>
+        <HunterTutor guide="fuku" scene="arena" mood="explain" title={`${g?.title} — 원리부터`} line={g?.rule}
+          peer={{ guide: 'mochi', line: '한국어랑 어디가 달라요?' }}>
           <p className="gu-tip">{g?.tip}</p>
           <p className="gu-ex"><span lang="ja">{g?.ex.jp}</span><small>{g?.ex.ko}</small></p>
         </HunterTutor>
@@ -375,7 +375,7 @@ function Feedback({ q, ans, g, rate, onNext, last }) {
         <small>{q.ko}</small>
       </div>
       {!ans.ok ? (
-        <HunterTutor guide="killua" scene="arena" mood="encourage" title="어디가 달랐나" line={[q.why?.[ans.picked], q.expl].filter(Boolean).join(' ')} compact />
+        <HunterTutor guide="mochi" scene="arena" mood="encourage" title="어디가 달랐나" line={[q.why?.[ans.picked], q.expl].filter(Boolean).join(' ')} compact />
       ) : (
         <p className="gu-expl">{q.expl}</p>
       )}
@@ -410,7 +410,7 @@ function Result({ run, g, gu, today, next, onHome, onExit, embedded, onNextGramm
   const st = g ? statusOf(gu, g.id, today) : null;
   return (
     <div className="gu-result" data-quick={quick ? '1' : '0'} data-passed={passed ? '1' : '0'}>
-      <HunterTutor guide="gon" scene="island" mood={wrongRows.length ? 'encourage' : 'celebrate'} title={head} line={line} compact />
+      <HunterTutor guide="koto" scene="island" mood={wrongRows.length ? 'encourage' : 'celebrate'} title={head} line={line} compact />
       {run.per && (
         <div className="gu-per">
           {Object.entries(run.per).map(([id, x]) => (

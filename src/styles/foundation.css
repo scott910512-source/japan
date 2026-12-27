@@ -487,7 +487,7 @@ button, input, select { font-family: inherit; }
 
 
 
-/* ★ 곤에게 물어보기 — 우측 하단의 작은 곤 얼굴과 AI 표시 ★ */
+/* ★ 코토에게 물어보기 — 우측 하단의 작은 코토 얼굴과 AI 표시 ★ */
 .gonfab-wrap { position: absolute; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 60; }
 .gonfab-wrap.mini { right: 8px; }
 .gonfab {
@@ -506,14 +506,14 @@ button, input, select { font-family: inherit; }
 .gonfab-fold {
   position: absolute; left: 0; top: -44px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
 }
-.gonfab-fold::before {   /* 눈에 보이는 건 작은 동그라미, 누르는 자리는 44px(곤 얼굴 바로 위) */
+.gonfab-fold::before {   /* 눈에 보이는 건 작은 동그라미, 누르는 자리는 44px(코토 얼굴 바로 위) */
   content: '−'; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 50%;
   background: var(--surface); color: var(--ink-soft); font-size: 15px; line-height: 1;
 }
 .ask-aitag { margin-left: 6px; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 800; background: var(--kon-soft); color: var(--kon); vertical-align: middle; }
 
-/* ── 곤에게 물어보기 자리 정리(500명 시험에서 학습·퀴즈 화면의 아래 버튼을 가린다고 나왔다) ──
-   · 상단 바가 있는 화면: 떠 있는 단추를 없애고 상단 곤 얼굴이 연다
+/* ── 코토에게 물어보기 자리 정리(500명 시험에서 학습·퀴즈 화면의 아래 버튼을 가린다고 나왔다) ──
+   · 상단 바가 있는 화면: 떠 있는 단추를 없애고 상단 코토 얼굴이 연다
    · 회독 화면(상단 바 없음): 단추를 위쪽 모서리로 옮기고 그 자리를 비워 둔다 */
 .hunter-app-ask { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; margin: -3px -3px -3px 0; border: 0; background: transparent; cursor: pointer; }
 .hunter-app-ask:active { transform: scale(.94); }

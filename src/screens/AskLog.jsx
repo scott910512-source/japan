@@ -3,7 +3,7 @@ import { askedCards, asksToJson, asksToMarkdown, filterAsks, FULL_ASKS, KEEP_ASK
 import { todayKey } from '../lib/review.js';
 import '../styles/asklog.css';
 
-/* ★ 곤에게 물어본 것 ★ (2026-12-05)
+/* ★ 코토에게 물어본 것 ★ (2026-12-05)
  * 물어본 질문과 답을 모아 본다 — 어디서 헷갈렸는지가 한눈에 보인다. 많이 물어본 낱말은 약점에도 올라간다(lib/weak.js ASKED).
  * 파일로 내보내 AI에게 붙여 넣으면 자주 헷갈리는 것을 분석할 수 있다. 기록은 이 기기와(로그인했으면) 계정에 있다. */
 const PAGE = 50;
@@ -41,7 +41,7 @@ export default function AskLog({ asks = [], onToast, signedIn = false }) {
           <button type="button" className="submit-btn al-md" onClick={exportMd} disabled={!asks.length}>글 파일로 내보내기 (.md)</button>
           <button type="button" className="ghost-btn al-json" onClick={exportJson} disabled={!asks.length}>JSON으로</button>
         </div>
-        <p className="set-note al-tip">내보낸 글 파일을 AI(곤 · Claude)에게 올리면 자주 헷갈리는 문법 · 낱말을 같이 분석할 수 있어요.</p>
+        <p className="set-note al-tip">내보낸 글 파일을 AI(코토 · Claude)에게 올리면 자주 헷갈리는 문법 · 낱말을 같이 분석할 수 있어요.</p>
       </div>
 
       {top.length > 0 && (
@@ -60,7 +60,7 @@ export default function AskLog({ asks = [], onToast, signedIn = false }) {
       <div className="section-label">질문과 답</div>
       <input className="search-input al-search" type="search" placeholder="찾기 — 질문 · 답 · 낱말" value={text}
         onChange={(e) => { setText(e.target.value); setLimit(PAGE); }} />
-      {!asks.length && <p className="set-note">아직 물어본 게 없어요. 카드 화면의 곤 단추(오른쪽 위)로 물어보면 여기 모여요.</p>}
+      {!asks.length && <p className="set-note">아직 물어본 게 없어요. 카드 화면의 코토 단추(오른쪽 위)로 물어보면 여기 모여요.</p>}
       {asks.length > 0 && !shown.length && <p className="set-note">찾는 말이 든 질문이 없어요.</p>}
       <div className="al-list">
         {shown.slice(0, limit).map((h) => {

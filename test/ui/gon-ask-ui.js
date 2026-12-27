@@ -1,4 +1,4 @@
-/* 곤에게 물어보기(AI) — 어느 화면에서든 우측 하단의 곤 얼굴 단추로 질문 창을 연다. AI는 실제로 안 부르고 가짜 답을 놓는다. */
+/* 코토에게 물어보기(AI) — 어느 화면에서든 우측 하단의 코토 얼굴 단추로 질문 창을 연다. AI는 실제로 안 부르고 가짜 답을 놓는다. */
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { goTab } from './_nav.js';
@@ -71,24 +71,24 @@ async function stubAI(page, body = ANSWER) {
   const page = await boot(browser, { geminiKey: 'AQ.test-not-a-real-key' });
   page.on('pageerror', (e) => errors.push(e.message));
 
-  console.log('\n[ 곤 얼굴 단추 ]');
+  console.log('\n[ 코토 얼굴 단추 ]');
   await goTab(page, '오늘');
   await page.waitForTimeout(400);
-  ok('★ 오늘 화면에도 떠 있는 단추가 없고, 머리에 곤 얼굴(AI)이 있다 ★', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-top-ask').count() === 1 && (await page.locator('.hunter-top-ask .hunter-app-ai').innerText()).trim() === 'AI');
-  /* 상단 바가 있는 화면은 떠 있는 단추 대신 상단 곤 얼굴이 연다(아래 버튼을 안 가리게) */
+  ok('★ 오늘 화면에도 떠 있는 단추가 없고, 머리에 코토 얼굴(AI)이 있다 ★', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-top-ask').count() === 1 && (await page.locator('.hunter-top-ask .hunter-app-ai').innerText()).trim() === 'AI');
+  /* 상단 바가 있는 화면은 떠 있는 단추 대신 상단 코토 얼굴이 연다(아래 버튼을 안 가리게) */
   await goTab(page, '학습');
   await page.waitForTimeout(400);
-  ok('★ 학습 탭에는 떠 있는 단추 대신 상단 곤 얼굴(AI)이 있다 ★', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-appbar .hunter-app-ask').count() === 1 && (await page.locator('.hunter-appbar .hunter-app-ask .hunter-app-ai').innerText()).trim() === 'AI');
+  ok('★ 학습 탭에는 떠 있는 단추 대신 상단 코토 얼굴(AI)이 있다 ★', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-appbar .hunter-app-ask').count() === 1 && (await page.locator('.hunter-appbar .hunter-app-ask .hunter-app-ai').innerText()).trim() === 'AI');
   const hb = await page.locator('.hunter-appbar .hunter-app-ask').boundingBox();
-  ok('상단 곤 얼굴도 누르는 자리가 44px다', hb.width >= 43.5 && hb.height >= 43.5, `${hb.width}x${hb.height}`);
+  ok('상단 코토 얼굴도 누르는 자리가 44px다', hb.width >= 43.5 && hb.height >= 43.5, `${hb.width}x${hb.height}`);
   await page.locator('.hunter-appbar .hunter-app-ask').click();
   await page.waitForTimeout(500);
-  ok('★ 상단 곤 얼굴을 누르면 같은 질문 창이 열린다 ★', await page.locator('.sheet.open .asksheet').count() === 1);
+  ok('★ 상단 코토 얼굴을 누르면 같은 질문 창이 열린다 ★', await page.locator('.sheet.open .asksheet').count() === 1);
   await page.locator('.sheet.open .sheet-x').click();
   await page.waitForTimeout(500);
   await goTab(page, '오늘');
   await page.waitForTimeout(400);
-  ok('곤 얼굴 그림이 있다', await page.locator('.hunter-top-ask img').count() === 1);
+  ok('코토 얼굴 그림이 있다', await page.locator('.hunter-top-ask img').count() === 1);
   const fab = await page.locator('.hunter-top-ask').boundingBox();
   ok('★ 머리 오른쪽 위에 있다 · 누르는 자리가 44px다 ★', fab && fab.y < 90 && fab.x + fab.width > page.viewportSize().width * 0.8 && fab.width >= 43.5 && fab.height >= 43.5, `${Math.round(fab.x)},${Math.round(fab.y)} ${fab.width}x${fab.height}`);
   /* 떠 있던 단추는 퀘스트 줄의 오른쪽(진행 숫자 · 화살표)을 가렸다 */
@@ -102,7 +102,7 @@ async function stubAI(page, body = ANSWER) {
   await page.locator('.hunter-top-ask').click();
   await page.waitForTimeout(500);
   ok('질문 창이 열린다', await page.locator('.sheet.open .asksheet').count() === 1);
-  ok('제목이 「곤에게 물어보기」 + AI 표시', (await page.locator('.asksheet h3').innerText()).includes('곤에게 물어보기') && (await page.locator('.asksheet .ask-aitag').innerText()).trim() === 'AI');
+  ok('제목이 「코토에게 물어보기」 + AI 표시', (await page.locator('.asksheet h3').innerText()).includes('코토에게 물어보기') && (await page.locator('.asksheet .ask-aitag').innerText()).trim() === 'AI');
   ok('카드 없이도 묻는다(카드 칩이 없다)', await page.locator('.ask-chip').count() === 0);
 
   /* ★ 글을 치는 중에 뒤쪽 화면이 초점을 가져가려 해도 글상자에 남는다 ★ */
@@ -121,7 +121,7 @@ async function stubAI(page, body = ANSWER) {
   await page.keyboard.type('next');
   ok('★ 답이 온 뒤에도 초점이 글상자에 있고, 글상자는 비워져 다음 질문이 바로 들어간다 ★', (await page.locator('.asksheet textarea').inputValue()) === 'next', await page.locator('.asksheet textarea').inputValue());
   await page.locator('.asksheet textarea').fill('');
-  ok('★ 답은 곤이 알려 준다 ★', (await page.locator('.ask-ans .hunter-tutor').getAttribute('data-guide')) === 'gon');
+  ok('★ 답은 코토가 알려 준다 ★', (await page.locator('.ask-ans .hunter-tutor').getAttribute('data-guide')) === 'koto');
   ok('AI가 답한 거라고 적혀 있다', (await page.locator('.ask-warn').innerText()).includes('AI'));
   ok('한 번 불렀다', calls.n === 1, `${calls.n}번`);
   ok('카드 정보 없이 질문만 보냈다', !JSON.stringify(calls.last || {}).includes('[지금 보는 카드]'));
@@ -199,7 +199,7 @@ async function stubAI(page, body = ANSWER) {
     const startBtn = st.locator('.study .submit-btn, .study .intro-start, .study .start-btn').first();
     if (await st.locator('.study-intro, .intro').count() && await startBtn.count()) { await startBtn.click(); await st.waitForTimeout(500); }
     ok('회독 화면이 열려 있다(탭바가 없다)', await st.locator('.study').count() >= 1 && await st.locator('.tabbar').count() === 0);
-    ok('★ 회독 화면에도 곤 단추가 있다(위쪽 모서리) ★', await st.locator('.gonfab').count() === 1 && (await st.locator('.gonfab').boundingBox()).y < 60, String((await st.locator('.gonfab').boundingBox()).y));
+    ok('★ 회독 화면에도 코토 단추가 있다(위쪽 모서리) ★', await st.locator('.gonfab').count() === 1 && (await st.locator('.gonfab').boundingBox()).y < 60, String((await st.locator('.gonfab').boundingBox()).y));
     const top = await st.evaluate(() => { const e = document.querySelector('.gonfab'); const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === t || e.contains(t); });
     ok('가려지지 않고 눌린다', top);
     /* 카드를 뒤집어 판정 단추가 나왔을 때 단추와 겹치지 않는다 */
@@ -209,7 +209,7 @@ async function stubAI(page, body = ANSWER) {
       const fb2 = await st.locator('.gonfab').boundingBox();
       const rows = await st.locator('.judgerow button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
       const overlap = rows.some((r) => !(fb2.x + fb2.width <= r.x || r.x + r.w <= fb2.x || fb2.y + fb2.height <= r.y || r.y + r.h <= fb2.y));
-      ok('★ 판정 단추를 가리지 않는다 ★', !overlap, `곤 ${Math.round(fb2.x)},${Math.round(fb2.y)}`);
+      ok('★ 판정 단추를 가리지 않는다 ★', !overlap, `코토 ${Math.round(fb2.x)},${Math.round(fb2.y)}`);
     }
     await st.locator('.gonfab').click();
     await st.waitForTimeout(500);

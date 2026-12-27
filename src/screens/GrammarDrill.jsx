@@ -106,7 +106,7 @@ export default function GrammarDrill({ words = [], review = {}, progress, setPro
     const firstWeak = counts.find((c) => c.id === 'all')?.unheardWeak ? counts.find((c) => c.id === 'all') : null;
     return (
       <div className="gdrill" data-phase="pick">
-        <HunterTutor guide="wing" scene="arena" title="문법 문제 풀이" line={`강의를 들은 문법만 ${DRILL_SIZE}문제씩 계속 풀어요. 안 들은 문법은 강의부터 — 듣고 오면 문제가 늘어나요.`} compact />
+        <HunterTutor guide="fuku" scene="arena" title="문법 문제 풀이" line={`강의를 들은 문법만 ${DRILL_SIZE}문제씩 계속 풀어요. 안 들은 문법은 강의부터 — 듣고 오면 문제가 늘어나요.`} compact />
         {firstWeak?.next && (
           <button type="button" className="submit-btn gdrill-first" onClick={() => listen(firstWeak.next, null)}>
             틀렸는데 아직 안 배운 문법 {firstWeak.unheardWeak}개 · 「{firstWeak.nextTitle}」 강의부터

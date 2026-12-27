@@ -59,7 +59,7 @@ export function KanjiCard({ k, rate, review }) {
             );
           })}
         </div>
-        <HunterTutor guide="kurapika" scene="cards" title="구성 요소 살펴보기" line="조각을 먼저 살펴보자. 모양 설명과 실제 유래, 외우기 위한 연상은 서로 구분해야 해." compact>
+        <HunterTutor guide="fuku" scene="cards" title="구성 요소 살펴보기" line="조각을 먼저 살펴보자. 모양 설명과 실제 유래, 외우기 위한 연상은 서로 구분해야 해." compact>
           {k.st ? <div className="n3-kst">{k.st}</div> : <p>위에 표시된 구성 요소와 아래 단어를 함께 확인해요. 확인되지 않은 유래는 만들어 설명하지 않아요.</p>}
         </HunterTutor>
       </div>

@@ -9,7 +9,7 @@
  *   예전 봉투의 속은 음성 키 글자 그대로다. AI 키가 없으면 지금도 그 모양으로 올린다.
  *   AI 키가 있으면 {"v":2,"gttsKey","geminiKey"} 글자로 올린다. 읽을 때는 둘 다 읽는다.
  *
- * ★ Claude 키도 같은 봉투에 ★ 영상 분석 · 곤에게 묻기를 Claude로 쓰는 사람의 키는 봉투에 안 들어가서, 컴퓨터에서 넣어도
+ * ★ Claude 키도 같은 봉투에 ★ 영상 분석 · 코토에게 묻기를 Claude로 쓰는 사람의 키는 봉투에 안 들어가서, 컴퓨터에서 넣어도
  *   다른 기기에는 빈 칸이었다. 있으면 claudeKey 칸을 더한다(없으면 예전 모양 그대로라 이미 올라간 봉투와 같은 글자다). */
 export const VAULT_KEYS = ['gttsKey', 'geminiKey', 'claudeKey'];
 export function packKeys({ gttsKey = '', geminiKey = '', claudeKey = '' } = {}) {

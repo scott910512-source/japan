@@ -113,7 +113,7 @@ export default function GrammarLecture({
     <div className="lecture" data-phase={run.phase} data-lesson={run.lessonId || ''}>
       {run.phase === 'review' && (
         <div className="stack">
-          <HunterTutor guide="wing" scene="arena" title={round ? '틀린 문법 한 번 더' : '먼저 지난 문법 복습'}
+          <HunterTutor guide="fuku" scene="arena" title={round ? '틀린 문법 한 번 더' : '먼저 지난 문법 복습'}
             line={round ? '방금 틀린 문법을 다른 문제로 다시 풀어요. 이번엔 맞혀 보자.' : `전에 들은 문법 ${new Set(reviewQs.map((q) => q.ref)).size}개를 문제로 다시 확인해요. 그다음 오늘의 강의로 넘어가요.`} compact />
           <div className="lec-tags">{[...new Set(reviewQs.map((q) => q.ref))].map((ref) => (
             <span key={ref} className={`chip${ref === run.check && !round ? ' lec-check' : ''}`}>{ref === run.check && !round ? '가끔 확인 · ' : ''}{lectureById(ref)?.title}</span>
@@ -145,7 +145,7 @@ export default function GrammarLecture({
 
       {run.phase === 'done' && (
         <div className="stack lec-done">
-          <HunterTutor guide="gon" scene="island" mood="celebrate"
+          <HunterTutor guide="koto" scene="island" mood="celebrate"
             title={run.result ? `「${lesson?.title}」 강의 끝` : '오늘 복습 끝'}
             line={run.result
               ? `${run.result.right} / ${run.result.total} 맞혔어요 · 판정 ${VERDICT_KO[verdictOf(run.result.right, run.result.total)] || '-'} — 복습일에 다시 문제로 확인해요.`

@@ -135,7 +135,7 @@ const reviewCount = (page) => page.evaluate(() => Object.keys(JSON.parse(localSt
     await page.locator('.hunter-top-ask').click();
     await page.locator('.asksheet textarea').waitFor({ timeout: 8000 });
     const fs = await page.locator('.asksheet textarea').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    ok('★ 곤에게 물어보기 입력칸 글자가 16px 이상이다 ★', fs >= 16, `${fs}px`);
+    ok('★ 코토에게 물어보기 입력칸 글자가 16px 이상이다 ★', fs >= 16, `${fs}px`);
     ok('가로로 넘치지 않는다', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     /* 앱에 있는 입력칸 모양을 다 재 본다 — 하나라도 16px보다 작으면 그 칸에서 화면이 커진다 */
     const small = await page.evaluate(() => {

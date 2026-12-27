@@ -5,7 +5,7 @@
  *   · 시작하면 문장이 끊기지 않고 이어진다 — 고른 속도로, 고른 횟수만큼, 해석은 고른 대로
  *   · 듣는 화면은 화면을 통째로 쓰고 글자가 크다. 글자 크기를 바꿀 수 있고, 가로로 눕혀도 조작대가 화면 안에 있다
  *   · 잠시 멈춤 · 구간으로 가기. 문장을 한 번 누르면 해석과 낱말 뜻(재생은 그대로), 「여기부터 듣기」로 건너뛴다
- *   · 꾹 누르거나 두 번 누르면 그 문장을 붙인 곤 질문 창이 열리고, 묻는 동안 읽기를 멈춘다
+ *   · 꾹 누르거나 두 번 누르면 그 문장을 붙인 코토 질문 창이 열리고, 묻는 동안 읽기를 멈춘다
  *   · 그만두고 다시 오면 듣던 자리부터 이어 듣는다
  *   · 모바일 폭에서 가로로 안 넘친다
  * 여기 쓰는 글은 검사용으로 지은 것이다. */
@@ -225,7 +225,7 @@ URL: https://www.youtube.com/watch?v=abcdef12345
   ok('듣는 중에 속도를 바꾸면 바로 그 속도로 읽는다', (await spoken()).pop().rate === 1);
   ok('가로로 넘치지 않는다(듣는 중)', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
-  console.log('\n[ 꾹 누르거나 두 번 눌러 곤에게 묻기 ]');
+  console.log('\n[ 꾹 누르거나 두 번 눌러 코토에게 묻기 ]');
   {
     const box = await page.locator('.sl-s[data-at="4"]').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -233,7 +233,7 @@ URL: https://www.youtube.com/watch?v=abcdef12345
     await page.waitForTimeout(700);
     await page.mouse.up();
     await page.waitForTimeout(600);
-    ok('★ 꾹 누르면 곤 질문 창이 열리고 고른 문장이 붙어 있다 ★', await page.locator('.sheet.open .asksheet').count() === 1 && (await page.locator('.sheet.open .ask-chip').innerText()).includes(JP[4]) && (await page.locator('.sheet.open .asksheet h3').innerText()).includes('곤에게 물어보기'), (await page.locator('.sheet.open .ask-chip').innerText().catch(() => '')));
+    ok('★ 꾹 누르면 코토 질문 창이 열리고 고른 문장이 붙어 있다 ★', await page.locator('.sheet.open .asksheet').count() === 1 && (await page.locator('.sheet.open .ask-chip').innerText()).includes(JP[4]) && (await page.locator('.sheet.open .asksheet h3').innerText()).includes('코토에게 물어보기'), (await page.locator('.sheet.open .ask-chip').innerText().catch(() => '')));
     ok('★ 묻는 동안은 읽기를 멈춘다 ★', await page.locator('.sl-run').getAttribute('data-playing') === '0');
     ok('꾹 누른 뒤 손을 떼도 해석 칸이 닫히지 않는다(고른 문장 그대로)', await page.locator('.sl-s.sel').getAttribute('data-at') === '4');
     await page.locator('.sheet.open .asksheet textarea').fill('이 문장 문법을 설명해 줘');

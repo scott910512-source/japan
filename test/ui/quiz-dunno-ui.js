@@ -1,8 +1,8 @@
-/* 퀴즈에서 「잘 모르겠어요」 · 뜻 칸에 문제 글자를 친 경우 · 곤에게 묻는 중에 글이 끊기지 않기.
+/* 퀴즈에서 「잘 모르겠어요」 · 뜻 칸에 문제 글자를 친 경우 · 코토에게 묻는 중에 글이 끊기지 않기.
  *
  *   · 찍어서 맞히면 통계가 틀어진다 — 모르면 「잘 모르겠어요」를 눌러 몰라요로 남긴다(정답을 바로 보여 준다)
  *   · 뜻을 한국어로 쓰는 칸에 문제의 한자를 그대로 쳐서 낸 것은 틀린 게 아니다 — 채점하지 않고 안내한다
- *   · 곤에게 물어보는 창에서 글을 치는 중에 퀴즈가 저절로 넘어가도, 글이 퀴즈 칸으로 새지 않는다 */
+ *   · 코토에게 물어보는 창에서 글을 치는 중에 퀴즈가 저절로 넘어가도, 글이 퀴즈 칸으로 새지 않는다 */
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { openMenu } from './_nav.js';
@@ -120,7 +120,7 @@ async function startWordQuiz(page) {
     await page.close();
   }
 
-  console.log('\n[ 곤에게 물어보는 중에 퀴즈가 넘어가도 글이 안 끊긴다 ]');
+  console.log('\n[ 코토에게 물어보는 중에 퀴즈가 넘어가도 글이 안 끊긴다 ]');
   {
     const page = await boot(browser, { touch: true, settings: { quizType: 'typing', quizDir: 'ko-jp' } });
     page.on('pageerror', (e) => errors.push(e.message));
@@ -132,7 +132,7 @@ async function startWordQuiz(page) {
     await page.locator('.qtyping input').fill(w.kana);
     await page.locator('.qtyping .submit-btn').click();      // 맞히면 0.8초 뒤 저절로 다음 문제(터치 기기)
     await page.waitForTimeout(150);
-    await page.locator('.hunter-appbar .hunter-app-ask').click();         // 퀴즈 화면은 상단 곤 얼굴이 연다
+    await page.locator('.hunter-appbar .hunter-app-ask').click();         // 퀴즈 화면은 상단 코토 얼굴이 연다
     await page.waitForTimeout(450);                          // 질문 창 초점이 자리 잡을 시간
     const ta = page.locator('.asksheet textarea');
     ok('질문 창이 열렸다', await ta.count() === 1);
@@ -157,7 +157,7 @@ async function startWordQuiz(page) {
     await page.waitForTimeout(500);
     ok('★ 답을 본 뒤 「다음 문제」가 화면 아래에 붙어 있어 스크롤 없이 누른다 ★', (await page.locator('.qnext .submit-btn').count()) === 0 || await inView('.qnext .submit-btn'));
     await page.locator('.hunter-appbar .hunter-app-ask').waitFor({ timeout: 3000 }).catch(() => {});
-    ok('퀴즈 화면에는 떠 있는 곤 단추가 없다(상단 곤 얼굴이 연다)', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-appbar .hunter-app-ask').count() === 1);
+    ok('퀴즈 화면에는 떠 있는 코토 단추가 없다(상단 코토 얼굴이 연다)', await page.locator('.gonfab').count() === 0 && await page.locator('.hunter-appbar .hunter-app-ask').count() === 1);
     await page.close();
     const p2 = await boot(browser, { touch: true, size: { width: 375, height: 667 } });
     p2.on('pageerror', (e) => errors.push(e.message));
@@ -169,7 +169,7 @@ async function startWordQuiz(page) {
     ok('★ 카드를 뒤집으면 판정 단추가 화면 아래에 붙어 스크롤 없이 누른다 ★', jb && jb.y + jb.height <= 667 + 1, jb ? `${Math.round(jb.y + jb.height)} / 667` : '없음');
     const fb = await p2.locator('.gonfab').boundingBox();
     const overlap = fb && jb && !(fb.x + fb.width <= jb.x || jb.x + jb.width <= fb.x || fb.y + fb.height <= jb.y || jb.y + jb.height <= fb.y);
-    ok('★ 곤 단추가 위쪽 모서리라 판정 단추와 안 겹친다 ★', fb && !overlap, fb ? `곤 y=${Math.round(fb.y)}` : '없음');
+    ok('★ 코토 단추가 위쪽 모서리라 판정 단추와 안 겹친다 ★', fb && !overlap, fb ? `코토 y=${Math.round(fb.y)}` : '없음');
     await p2.close();
   }
 

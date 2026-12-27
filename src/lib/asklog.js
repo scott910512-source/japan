@@ -1,4 +1,4 @@
-/* 곤에게 물어본 것 — 모아 두기 · 줄여 두기 · 내보내기 (2026-12-05)
+/* 코토에게 물어본 것 — 모아 두기 · 줄여 두기 · 내보내기 (2026-12-05)
  *
  * ★ 왜 ★
  *   전에는 최근 40개만 남아서 물어본 게 쌓이지 않았다. 물어본 것은 「어디서 헷갈렸나」의 가장 솔직한 기록이라
@@ -46,7 +46,7 @@ export function filterAsks(list = [], text = '') {
 
 /* ★ 내보내기 ★ 사람이 읽고(또는 AI에게 그대로 붙여 넣고) 분석할 수 있는 글 — 날짜 · 낱말 · 질문 · 답 */
 export function asksToMarkdown(list = [], now = Date.now()) {
-  const lines = [`# 곤에게 물어본 것 — ${list.length}개 (${day(now)} 내보냄)`, ''];
+  const lines = [`# 코토에게 물어본 것 — ${list.length}개 (${day(now)} 내보냄)`, ''];
   const top = askedCards(list, 20);
   if (top.length) {
     lines.push('## 많이 물어본 낱말', '');

@@ -1,4 +1,4 @@
-/* 곤에게 물어본 것 — screens/AskLog.jsx */
+/* 코토에게 물어본 것 — screens/AskLog.jsx */
 .asklog { display: flex; flex-direction: column; gap: 10px; padding-bottom: 24px; }
 .al-sum { display: flex; flex-direction: column; gap: 8px; }
 .al-count { font-size: 14px; color: var(--ink-soft); }

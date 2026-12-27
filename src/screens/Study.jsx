@@ -405,7 +405,7 @@ export default function Study({
     return (
       <div className="study intro">
         <div className="si-wrap">
-          <HunterTutor guide="satotsu" scene="island" title="오늘의 수련 안내" line="아래 학습 구성을 확인한 뒤 시작하세요. 준비되면 첫 카드로 안내하겠습니다." compact />
+          <HunterTutor guide="koto" scene="island" title="오늘의 수련 안내" line="아래 학습 구성을 확인한 뒤 시작하세요. 준비되면 첫 카드로 안내하겠습니다." compact />
           <div className="si-label">{deck.label}</div>
           <div className="si-total"><b>{total}</b>개</div>
           <div className="td-mix">

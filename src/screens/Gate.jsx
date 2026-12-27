@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Account from './Account.jsx';
 import { canContinueOffline, canStartAsGuest } from '../lib/authboot.js';
+import { LOGO_URL } from '../data/characters.js';
 
 /* 앱에 들어가기 전 로그인 관문.
  *
@@ -36,9 +37,9 @@ export default function Gate({
   return (
     <div className="gate">
       <div className="gate-brand">
-        <div className="gate-mark">H×H</div>
-        <h1>日本語 HUNTER</h1>
-        <p>매일의 퀘스트로 성장하는 일본어</p>
+        <img className="gate-mark brand-logo" src={LOGO_URL} alt="" aria-hidden="true" />
+        <h1 lang="ja">ことたび</h1>
+        <p>일본 곳곳을 여행하며 배우는 일본어</p>
         <ul className="gate-benefits" aria-label="학습 방식">
           <li>매일 정한 분량만</li>
           <li>틀린 표현 다시 보기</li>

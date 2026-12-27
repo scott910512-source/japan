@@ -1,4 +1,4 @@
-/* 곤에게 물어본 것 — 천 개까지 모으기 · 오래된 것 줄이기 · 기기 합치기 · 약점 신호 · 내보내기 (lib/asklog.js) */
+/* 코토에게 물어본 것 — 천 개까지 모으기 · 오래된 것 줄이기 · 기기 합치기 · 약점 신호 · 내보내기 (lib/asklog.js) */
 import assert from 'node:assert/strict';
 import { KEEP_ASKS, FULL_ASKS, trimAsks, compactAsk, askedCards, filterAsks, asksToMarkdown, asksToJson } from '../../src/lib/asklog.js';
 import { rememberAsk, findAsk, askKey } from '../../src/lib/ask.js';
@@ -57,7 +57,7 @@ check('많이 물어본 낱말 · 찾기', () => {
 });
 check('★ 내보내기: 글 파일에 날짜 · 낱말 · 질문 · 답 ★', () => {
   const md = asksToMarkdown([full(1, 'a')], Date.parse('2026-12-05T00:00:00Z'));
-  assert.ok(md.includes('# 곤에게 물어본 것 — 1개') && md.includes('질문: 질문1') && md.includes('답: 답1') && md.includes('語a — 1번') && md.includes('は'));
+  assert.ok(md.includes('# 코토에게 물어본 것 — 1개') && md.includes('질문: 질문1') && md.includes('답: 답1') && md.includes('語a — 1번') && md.includes('は'));
   const js = JSON.parse(asksToJson([full(1)]));
   assert.equal(js.format, 'jp-hunter-asks'); assert.equal(js.asks.length, 1);
 });

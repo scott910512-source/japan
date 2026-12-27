@@ -1,8 +1,8 @@
 /* 기기에만 두던 공부 기록을 계정에도 싣는다 — 오늘의 계획 · 이어하기 · 풀던 퀘스트 시험 · 이야기 듣던 자리 ·
- * 여행 · 독일어 코스 진도 · 곤에게 물어본 것 · 번역 기록.
+ * 여행 · 독일어 코스 진도 · 코토에게 물어본 것 · 번역 기록.
  *
  * ★ 왜 ★
- *   컴퓨터에서 오늘 퀘스트를 반쯤 하고 폰을 열면 계획이 처음부터였고, 곤에게 물어본 답 · 번역해 둔 문장도 그 기기에만 있었다.
+ *   컴퓨터에서 오늘 퀘스트를 반쯤 하고 폰을 열면 계획이 처음부터였고, 코토에게 물어본 답 · 번역해 둔 문장도 그 기기에만 있었다.
  *
  * ★ 어디에 ★
  *   영상 묶음(user_data.videos)에 extra 칸으로 싣는다. 이야기 글도 거기 실려 있다 — DB 칸을 새로 만들지 않아도 되고,
@@ -43,7 +43,7 @@ export const EXTRA_COUNTERS = {
 export const DEVICE_ID_KEY = 'jp_manabu_device_id_v1';
 /* 목록 · 합친다 */
 export const EXTRA_LISTS = {
-  /* 곤에게 물어본 것 — 천 개까지, 오래된 것은 줄여서(lib/asklog.js) */
+  /* 코토에게 물어본 것 — 천 개까지, 오래된 것은 줄여서(lib/asklog.js) */
   asks: { key: 'jp_manabu_asks_v1', id: 'key', keep: KEEP_ASKS, shape: trimAsks },
   translations: { key: 'jp_manabu_translations_v1', id: 'id', keep: 50 },
 };

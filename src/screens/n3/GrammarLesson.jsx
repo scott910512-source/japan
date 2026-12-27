@@ -104,7 +104,7 @@ export default function GrammarLesson({ lessonId, lesson = null, questionList = 
             <div className="n3-glabel" style={{ marginTop: 12 }}>구조</div>
             <div className="n3-gstruct">{l.structure}</div>
           </div>
-          <HunterTutor guide="wing" scene="arena" title="왜 이렇게 쓰는가" line="형태만 외우기 전에, 이 표현을 쓰는 이유부터 살펴보자." peer={{ guide: 'zushi', line: '문장에 붙는 모양과 뜻을 같이 보면 되는 거죠?' }}>
+          <HunterTutor guide="fuku" scene="arena" title="왜 이렇게 쓰는가" line="형태만 외우기 전에, 이 표현을 쓰는 이유부터 살펴보자." peer={{ guide: 'mochi', line: '문장에 붙는 모양과 뜻을 같이 보면 되는 거죠?' }}>
             <p className="n3-gwhy">{l.why}</p>
           </HunterTutor>
           {mastery && <div className="set-note">이 문법의 숙련도: <b>{mastery}</b> · 문제를 맞혀야 올라가요</div>}
@@ -172,7 +172,7 @@ export default function GrammarLesson({ lessonId, lesson = null, questionList = 
 
       {step === 5 && (
         <div className="stack n3-recap">
-          <HunterTutor guide="gon" scene="island" mood="encourage" title="오늘 배운 것 정리" line="뜻과 문장 모양을 한 번 더 연결해 보자. 아래 정리 카드로 다시 확인해 보자!" compact />
+          <HunterTutor guide="koto" scene="island" mood="encourage" title="오늘 배운 것 정리" line="뜻과 문장 모양을 한 번 더 연결해 보자. 아래 정리 카드로 다시 확인해 보자!" compact />
           <div className="card n3-gcard">
             <div className="n3-glabel">한 줄 정리</div>
             <div className="n3-gmeaning">{l.meaning}</div>

@@ -103,8 +103,8 @@ console.log('\n[ 두 번 안 묻는다 ]');
   ok('띄어쓰기가 달라도 찾아진다', Boolean(findAsk(hist, 'n5-0012', '진행형이  뭐야 ')));
   ok('안 물어본 건 없다고 한다', findAsk(hist, 'n5-0012', '반대말은?') === null);
   {
-    const refused = rememberAsk([], { key: askKey('', '곤 너의 명대사는 뭐야'), q: '곤 너의 명대사는 뭐야', answer: '일본어나 일본 생활과 관계없는 질문입니다.', items: [] });
-    ok('예전에 거절로 저장된 답은 다시 꺼내지 않는다(다시 묻는다)', findAsk(refused, '', '곤 너의 명대사는 뭐야') === null);
+    const refused = rememberAsk([], { key: askKey('', '코토 너의 명대사는 뭐야'), q: '코토 너의 명대사는 뭐야', answer: '일본어나 일본 생활과 관계없는 질문입니다.', items: [] });
+    ok('예전에 거절로 저장된 답은 다시 꺼내지 않는다(다시 묻는다)', findAsk(refused, '', '코토 너의 명대사는 뭐야') === null);
     const fine = rememberAsk([], { key: askKey('', '뭐야'), q: '뭐야', answer: '관계없는 질문은 아니고요, 이건 조사예요.', items: [{ jp: 'は', kana: 'は', ko: '은/는', note: '' }] });
     ok('표현이 달린 답은 그대로 꺼낸다', Boolean(findAsk(fine, '', '뭐야')));
   }
@@ -143,7 +143,7 @@ console.log('\n[ 부르기 전에 ]');
   const noKey = await err(() => ask('뭐야?', CARD, {}));
   ok('키가 없으면 어디서 넣는지 알려 준다', noKey.includes('설정'), noKey);
 
-  /* ★ 카드 없이 묻기(곤에게 물어보기) ★ null 카드에서 죽으면 안 된다 */
+  /* ★ 카드 없이 묻기(코토에게 물어보기) ★ null 카드에서 죽으면 안 된다 */
   ok('카드가 null이어도 질문 글이 만들어진다', userText('食べている는 뭐야?', null) === '[질문] 食べている는 뭐야?', userText('x', null));
   ok('카드가 없으면 「지금 보는 카드」 줄이 없다', !userText('뭐야', undefined).includes('지금 보는 카드'));
 

@@ -1,4 +1,4 @@
-/* Hunter rewards are derived from unique saved achievements, never click counters.
+/* Travel rewards (XP · level · badges) are derived from unique saved achievements, never click counters.
  * Existing review/progress records remain the source of truth and keep syncing as before. */
 import { summarize } from './review.js';
 
@@ -14,7 +14,7 @@ export function hunterProfile({ words = [], review = {}, progress = {} } = {}) {
   const level = Math.floor(Math.sqrt(xp / 100)) + 1;
   const floor = (level - 1) ** 2 * 100;
   const ceiling = level ** 2 * 100;
-  const rank = level >= 20 ? '트리플 스타 헌터' : level >= 12 ? '더블 스타 헌터' : level >= 6 ? '싱글 스타 헌터' : level >= 3 ? '루키 헌터' : '헌터 지망생';
+  const rank = level >= 20 ? '여행 마스터' : level >= 12 ? '베테랑 여행자' : level >= 6 ? '숙련 여행자' : level >= 3 ? '초보 여행자' : '여행 준비생';
   /* 단어 회독 요약 — 내 학습의 「얼마나 했나」와 같은 셈(summarize)이다. 두 곳이 따로 세면 숫자가 어긋난다 */
   const wordStat = summarize(words.map((w) => w.id), review);
   const levels = Object.fromEntries(['N5', 'N4', 'N3'].map((lv) => {
@@ -32,10 +32,10 @@ export function hunterProfile({ words = [], review = {}, progress = {} } = {}) {
   const badges = [
     { id: 'first', symbol: '✦', title: '첫 발걸음', note: '카드 1개 학습', earned: seen.length >= 1 },
     { id: 'words', symbol: '百', title: '백 가지 발견', note: '카드 100개 학습', earned: seen.length >= 100 },
-    { id: 'lesson', symbol: '✧', title: '수련의 시작', note: '레슨 또는 문법 1개 완료', earned: lessons + grammar > 0 },
-    { id: 'talk', symbol: '話', title: '실전 헌터', note: '상황 대화 1개 통과', earned: cleared > 0 },
+    { id: 'lesson', symbol: '✧', title: '배움의 시작', note: '레슨 또는 문법 1개 완료', earned: lessons + grammar > 0 },
+    { id: 'talk', symbol: '話', title: '실전 여행자', note: '상황 대화 1개 통과', earned: cleared > 0 },
     { id: 'test', symbol: '✓', title: '시험에 도전', note: '진단·확인 시험 1회 완료', earned: tests > 0 },
-    { id: 'level', symbol: '★', title: '싱글 스타', note: '헌터 레벨 6 달성', earned: level >= 6 },
+    { id: 'level', symbol: '★', title: '숙련 여행자', note: '여행 레벨 6 달성', earned: level >= 6 },
   ];
   return { xp, level, floor, ceiling, rank, levels, wordStat, recommended, skills, badges, seen: seen.length, lessons, cleared, diagnostic, percent: Math.round((xp - floor) / (ceiling - floor) * 100) };
 }

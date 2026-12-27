@@ -14,7 +14,7 @@ const SYNCED = [
   ['jp_manabu_video_analyses_v1', '영상 해설'],
   ['jp_manabu_video_progress_v1', '영상 진도'],
   ['jp_manabu_video_removed_v1', '뺀 영상'],
-  ['jp_manabu_asks_v1', '곤에게 물어본 것'],
+  ['jp_manabu_asks_v1', '코토에게 물어본 것'],
   ['jp_manabu_translations_v1', '번역 기록'],
   ['jp_manabu_plan_v1', '오늘의 계획'],
   ['jp_manabu_session_v1', '이어하기'],

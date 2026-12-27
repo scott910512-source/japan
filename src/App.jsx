@@ -59,7 +59,7 @@ const SUB_TITLES = {
   stream: '쭉 퀴즈',
   compose: '문장 만들기',
   grammaruse: '외운 단어로 문법 활용',
-  asklog: '곤에게 물어본 것',
+  asklog: '코토에게 물어본 것',
   lecture: '오늘의 문법 강의',
   grammardrill: '문법 문제 풀이',
   speak: '말하기 연습',
@@ -374,7 +374,7 @@ export default function App() {
   const weakQuizOn = useRef(false);
   /* 화면에 말하려고 같은 값을 상태로도 둔다(결과 화면이 약점 퀴즈임을 알아야 한다) */
   const [weakQuizMode, setWeakQuizMode] = useState(false);
-  /* 곤에게 물어보기 창 — 떠 있는 단추(오늘 화면)와 상단 곤 얼굴(그 밖의 화면)이 같이 연다 */
+  /* 코토에게 물어보기 창 — 떠 있는 단추(오늘 화면)와 상단 코토 얼굴(그 밖의 화면)이 같이 연다 */
   const [gonOpen, setGonOpen] = useState(false);
   useEffect(() => { if (sub !== 'quiz') { weakQuizOn.current = false; setWeakQuizMode(false); clearQuizKeep(); } }, [sub]);   // 시험 화면을 닫았으면 풀던 자리도 지운다
   const startWeakQuiz = useCallback(() => {
@@ -593,7 +593,7 @@ export default function App() {
     setProgress((p) => ({ ...p, quests: skipLectureQuest(p.quests, skip, today) }));
   }, [setProgress, today]);
 
-  /* ★ 곤에게 물어본 것을 받는다 ★ 새로 물어본 낱말은 약점 장부에 「물어봄」으로 적는다 — 물어봤다는 건 헷갈렸다는 뜻(lib/weak.js ASKED) */
+  /* ★ 코토에게 물어본 것을 받는다 ★ 새로 물어본 낱말은 약점 장부에 「물어봄」으로 적는다 — 물어봤다는 건 헷갈렸다는 뜻(lib/weak.js ASKED) */
   const handleAsks = useCallback((next) => {
     const had = new Set((asks || []).map((h) => `${h.key}|${h.at}`));
     const fresh = (next || []).filter((h) => h?.cardId && !had.has(`${h.key}|${h.at}`));
@@ -831,7 +831,7 @@ export default function App() {
             문제와 카드에 집중하는 자리라, 다른 메뉴가 시선을 빼앗지 않게 한다.
             나가는 길은 화면 위 닫기와 브라우저 뒤로가기(useLayerNavigation)다.
             진도는 session에 남으니 나갔다 와도 홈의 「이어하기」로 그 자리다. */}
-        {/* 곤에게 물어보기(AI)는 학습 중에도 떠 있다 — 카드의 「궁금해요」는 그 카드를 묻는 자리이고, 이건 그냥 궁금한 것을 묻는 자리다.
+        {/* 코토에게 물어보기(AI)는 학습 중에도 떠 있다 — 카드의 「궁금해요」는 그 카드를 묻는 자리이고, 이건 그냥 궁금한 것을 묻는 자리다.
             아래 판정 단추를 가리면 접어 둘 수 있다(접은 상태는 어느 화면에서나 같다). */}
         <GonAsk
           settings={settings}
@@ -851,7 +851,7 @@ export default function App() {
     <MemoContext.Provider value={memoCtx}>
     <div className="app-shell hunter-app">
       <Onboarding open={onboardingOpen} onFinish={finishOnboarding} />
-      {(activeTab !== 'home' || sub) && <HunterAppHeader guideId={settings.hunterGuide} section={SUB_TITLES[sub] || { study: '학습 본부', me: '나의 헌터 기록', settings: '설정', videos: '영상 수련' }[activeTab]} onAsk={() => setGonOpen(true)} onHome={() => selectAppTab('home')} />}
+      {(activeTab !== 'home' || sub) && <HunterAppHeader guideId={settings.hunterGuide} section={SUB_TITLES[sub] || { study: '학습', me: '나의 여행 기록', settings: '설정', videos: '영상 학습' }[activeTab]} onAsk={() => setGonOpen(true)} onHome={() => selectAppTab('home')} />}
 
       <div className="screens">
         <ScreenSlot active={activeTab === 'home' && !sub}>
@@ -1179,7 +1179,7 @@ export default function App() {
         )}
       </BottomSheet>
 
-      {/* ★ 어느 화면에서든 곤에게 물어보기(AI) ★ */}
+      {/* ★ 어느 화면에서든 코토에게 물어보기(AI) ★ */}
       <GonAsk
         settings={settings}
         asks={asks}
@@ -1187,7 +1187,7 @@ export default function App() {
         onAddWord={addWord}
         onToast={showToast}
         /* 떠 있는 단추는 두지 않는다 — 아래 버튼과 퀘스트 줄의 오른쪽(진행 숫자 · 화살표)을 가렸다.
-           어느 탭에서나 상단의 곤 얼굴이 연다(오늘 화면은 제 머리에, 다른 화면은 상단 바에). 창은 그대로 같은 것이다. */
+           어느 탭에서나 상단의 코토 얼굴이 연다(오늘 화면은 제 머리에, 다른 화면은 상단 바에). 창은 그대로 같은 것이다. */
         hidden
         open={gonOpen}
         onOpenChange={setGonOpen}

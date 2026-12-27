@@ -1,36 +1,44 @@
-/* Shared Hunter palette: every learning screen uses the same forest/cream world. */
+/* ことたび 팔레트 — 여행 다이어리: 종이(#FAF8F2) · 흰 카드 · 주홍(#E8664B, 포인트) · 청록(#398D85) · 노랑(#F4BE58) · 먹색(#293640).
+   변수 이름(--kon · --shu …)은 예전 그대로다 — 수백 군데가 이 이름을 쓴다. 값만 바뀌었다.
+   --kon 청록(링크 · 선택 · 진행), --kon-deep 진한 주홍(강조), --shu 빨강(오답 · 경고), --amber 노랑 계열 글자.
+   흰 글자가 얹히는 단추 바탕(--hunter-solid → --hunter-purple)은 #E8664B보다 조금 진하게 — 흰 글자 대비를 맞춘다. */
 :root, :root[data-theme='dark'] {
-  --paper: #102b35; --surface: #193b40; --surface-2: #24484a;
-  --ink: #fff7df; --ink-soft: #b5c8bc; --line: #42605c;
-  --kon: #afd78d; --kon-deep: #c3a7e5; --kon-soft: #253f32;
-  --shu: #ff9c9e; --shu-soft: #4a3038; --amber: #efc878; --badge-ink: #312626;
-  --shadow: #001b2680; --glow-a: #60966c20; --glow-b: #9472af14;
-  --glow-btn: 0 6px 16px -8px #001b26a0; --hunter-solid: #356449; --hunter-purple: #694d91;
+  --paper: #1d252b; --surface: #263139; --surface-2: #2f3b44;
+  --ink: #f6f1e7; --ink-soft: #b7c0c4; --line: #3e4b54;
+  --kon: #6cc3b9; --kon-deep: #f2957d; --kon-soft: #23403e;
+  --shu: #ff9c8f; --shu-soft: #4a2f2c; --amber: #f4be58; --badge-ink: #2b2620;
+  --shadow: #00000080; --glow-a: #e8664b14; --glow-b: #398d8510;
+  --glow-btn: 0 6px 16px -8px #000000a0; --hunter-solid: #c9533a; --hunter-purple: #ae452f;
+  --page-ink: #f6f1e7; --page-ink-soft: #b7c0c4; --page-surface: #263139; --page-line: #3e4b54; --page-accent: #6cc3b9;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --paper: #edf1e4; --surface: #fffaf0; --surface-2: #e9eddd;
-    --ink: #243d37; --ink-soft: #586953; --line: #ccd4bf;
-    --kon: #347448; --kon-deep: #735498; --kon-soft: #e2ecd6;
-    --shu: #ad3949; --shu-soft: #f8e0df; --amber: #875400; --badge-ink: #fffaf0;
-    --shadow: #243d3729; --glow-a: #76a06112; --glow-b: #8e6dad0a;
+    --paper: #faf8f2; --surface: #ffffff; --surface-2: #f3efe6;
+    --ink: #293640; --ink-soft: #5e6b73; --line: #e4ded2;
+    --kon: #2f7d76; --kon-deep: #c24e36; --kon-soft: #e3f1ef;
+    --shu: #c2413a; --shu-soft: #fbe5e0; --amber: #8a5a00; --badge-ink: #ffffff;
+    --shadow: #29364024; --glow-a: #e8664b0f; --glow-b: #398d850a;
+    --glow-btn: 0 6px 16px -8px #29364066; --hunter-solid: #c9533a; --hunter-purple: #b9472f;
+    --page-ink: #293640; --page-ink-soft: #5e6b73; --page-surface: #ffffff; --page-line: #e4ded2; --page-accent: #2f7d76;
   }
 }
 :root[data-theme='light'] {
-  --paper: #edf1e4; --surface: #fffaf0; --surface-2: #e9eddd;
-  --ink: #243d37; --ink-soft: #586953; --line: #ccd4bf;
-  --kon: #347448; --kon-deep: #735498; --kon-soft: #e2ecd6;
-  --shu: #ad3949; --shu-soft: #f8e0df; --amber: #875400; --badge-ink: #fffaf0;
-  --shadow: #243d3729; --glow-a: #76a06112; --glow-b: #8e6dad0a;
+  --paper: #faf8f2; --surface: #ffffff; --surface-2: #f3efe6;
+  --ink: #293640; --ink-soft: #5e6b73; --line: #e4ded2;
+  --kon: #2f7d76; --kon-deep: #c24e36; --kon-soft: #e3f1ef;
+  --shu: #c2413a; --shu-soft: #fbe5e0; --amber: #8a5a00; --badge-ink: #ffffff;
+  --shadow: #29364024; --glow-a: #e8664b0f; --glow-b: #398d850a;
+  --glow-btn: 0 6px 16px -8px #29364066; --hunter-solid: #c9533a; --hunter-purple: #b9472f;
+    --page-ink: #293640; --page-ink-soft: #5e6b73; --page-surface: #ffffff; --page-line: #e4ded2; --page-accent: #2f7d76;
 }
 .app-shell { background: radial-gradient(ellipse at 15% 0, var(--glow-a), transparent 60%), var(--paper); }
-.card, .studycard, .gramcard, .n3-box, .n3-big, .quiz, .qopt { box-shadow: 0 4px 0 #001b2610; }
+.card, .studycard, .gramcard, .n3-box, .n3-big, .quiz, .qopt { box-shadow: 0 4px 0 #0b141b10; }
 .navtitle { letter-spacing: -.04em; }
 .tabbar { background: var(--surface); border-top: 1px solid var(--line); }
 .tabbar .tab { min-height: 48px; border-radius: 12px; }
 .tabbar .tab.active { background: var(--kon-soft); }
 .sub-header { border-bottom-color: var(--line); }
-.studyhead::before { content: 'HUNTER TRAINING'; display: block; text-align: center; font-size: 9px; font-weight: 800; letter-spacing: .2em; color: var(--kon); margin-bottom: 6px; }
+.studyhead::before { content: 'KOTOTABI STUDY'; display: block; text-align: center; font-size: 9px; font-weight: 800; letter-spacing: .2em; color: var(--kon); margin-bottom: 6px; }
 .app-shell .submit-btn, .app-shell .bigstart, .app-shell .listenbig,
 .app-shell .chip.active, .app-shell .ob-choice.picked, .app-shell .ob-next,
 .app-shell .n3-playbtn, .app-shell .n3-stepdot.cur, .app-shell .build-tile.placed.done,
@@ -38,20 +46,20 @@
 .app-shell .lc-day.lv3, .app-shell .stamp.ok {
   background: linear-gradient(120deg, var(--hunter-solid), var(--hunter-purple)); color: #fffaf0;
 }
-.hunter-appbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: calc(58px + env(safe-area-inset-top, 0px)); padding: calc(4px + env(safe-area-inset-top, 0px)) 18px 4px; border-bottom: 1px solid #70856b55; background: #14383e; color: #fff7df; z-index: 70; }
+.hunter-appbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: calc(58px + env(safe-area-inset-top, 0px)); padding: calc(4px + env(safe-area-inset-top, 0px)) 18px 4px; border-bottom: 1px solid #6b858255; background: #212a31; color: #fff7df; z-index: 70; }
 .hunter-app-brand { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.hunter-app-brand > span { font-size: 23px; font-weight: 900; letter-spacing: -3px; color: #afd78d; transform: skew(-8deg); }
+.hunter-app-brand > span { font-size: 23px; font-weight: 900; letter-spacing: -3px; color: #8dd7d0; transform: skew(-8deg); }
 .hunter-app-brand > span > span { color: #e2a2ac; }
 .hunter-app-brand b { font-size: 12px; letter-spacing: -.03em; }
 .hunter-app-context { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.hunter-app-context > span { font-size: 11px; color: #d0dac9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
-.hunter-app-context img { width: 38px; height: 38px; object-fit: cover; border: 1px solid #afd78d88; border-radius: 50%; background: #fffaf0; }
+.hunter-app-context > span { font-size: 11px; color: #c9dad8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.hunter-app-context img { width: 38px; height: 38px; object-fit: cover; border: 1px solid #8dd7d088; border-radius: 50%; background: #fffaf0; }
 /* Keep each mounted screen's dimensions stable while moving to/from home. A
    conditional flex header shrinks the scroll range and loses the saved position. */
 .hunter-app > .screens > .screen:not(:has(> .hunter-home)) { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
 .app-shell:has(> .hunter-appbar) > .subscreen { top: calc(58px + env(safe-area-inset-top, 0px)); }
 .app-shell:has(> .hunter-appbar) .sub-header:not(.inline) { padding-top: 8px; }
-.gate-mark { background: linear-gradient(135deg, #356449, #694d91); color: #fff7df; }
+.gate-mark { background: linear-gradient(135deg, #35645f, #a1513d); color: #fff7df; }
 
 /* Home tabs replace the stacked dashboard. Hidden panels retain their state. */
 .hunter-home-tabs .hunter-grid { display: block; }
@@ -59,7 +67,7 @@
 .hunter-home-tabs .hunter-tabpanel { grid-column: auto; grid-row: auto; }
 .hunter-home-tabs .hunter-top { margin-bottom: 12px; gap: 12px; }
 .hunter-top-ask { flex: 0 0 auto; margin: -3px -3px -3px 0; }
-.hunter-top-ask img { width: 38px; height: 38px; object-fit: cover; border: 1px solid #afd78d88; border-radius: 50%; background: #fffaf0; }
+.hunter-top-ask img { width: 38px; height: 38px; object-fit: cover; border: 1px solid #8dd7d088; border-radius: 50%; background: #fffaf0; }
 .hunter-home-tabs .hunter-top-stats { margin-left: auto; }
 .hunter-home-tabs .hunter-brand h1 { font-size: 23px; }
 .hunter-home-tabs .hunter-top-stats > span { padding: 7px 11px; }
@@ -68,22 +76,22 @@
 .hunter-home-tabs .hunter-welcome h2 { font-size: 21px; margin: 4px 0 5px; }
 .hunter-home-tabs .hunter-welcome p { font-size: 11px; }
 .hunter-home-tabs .hunter-welcome-seal { font-size: 10px; padding: 10px; }
-.hunter-home-navigation { position: sticky; top: -1px; z-index: 5; display: flex; align-items: stretch; gap: 10px; padding: 12px 0; background: #16343e; }
+.hunter-home-navigation { position: sticky; top: -1px; z-index: 5; display: flex; align-items: stretch; gap: 10px; padding: 12px 0; background: var(--paper); }
 .hunter-home-tabs .hunter-shortnav { flex: 1; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.hunter-home-tabs .hunter-shortnav button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 53px; padding: 8px 4px; background: #ffffff08; border-color: #6e8a7a66; color: #d9e3d2; font-weight: 500; }
+.hunter-home-tabs .hunter-shortnav button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 53px; padding: 8px 4px; background: var(--page-surface); border-color: var(--page-line); color: var(--page-ink); font-weight: 500; }
 .hunter-shortnav button b { font-size: 14px; }
 .hunter-shortnav button small { font-size: 9px; }
-.hunter-home-tabs .hunter-shortnav button[aria-selected='true'] { background: #b3d878; color: #253c38; border-color: #b3d878; box-shadow: 0 3px 0 #081e2766; }
-.hunter-diagnose { background: #e8dce8; border: 0; border-radius: 9px; color: #584368 !important; padding: 8px 12px; font-size: 11px !important; min-height: 44px; font-weight: 700 !important; white-space: nowrap; }
+.hunter-home-tabs .hunter-shortnav button[aria-selected='true'] { background: #2f7d76; color: #ffffff; border-color: #2f7d76; box-shadow: 0 3px 0 #29364033; }
+.hunter-diagnose { background: #efdad5; border: 0; border-radius: 9px; color: #7c3e2f !important; padding: 8px 12px; font-size: 11px !important; min-height: 44px; font-weight: 700 !important; white-space: nowrap; }
 .hunter-home-tabs .hunter-daily { display: grid; gap: 18px; padding: 20px; }
 .hunter-today-main, .hunter-today-secondary { min-width: 0; }
 .hunter-today-secondary > .section-label:first-child { margin-top: 0; }
 .hunter-home-tabs .hunter-daily .td-quest { margin-bottom: 0; }
 .hunter-home-tabs .hunter-daily .tdhead { margin-bottom: 12px; }
-.hunter-home-tabs .hunter-daily .bigcta { margin-bottom: 16px; background: linear-gradient(120deg, #4c7834, #356449); }
+.hunter-home-tabs .hunter-daily .bigcta { margin-bottom: 16px; background: linear-gradient(120deg, #347871, #35645f); }
 .hunter-home-tabs .hunter-daily .tdq-row { padding: 10px; min-height: 68px; }
-.hunter-quick-fold { grid-column: 1 / -1; border-top: 1px solid #dbe2d2; padding-top: 4px; }
-.hunter-quick-fold > summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: #53664f; font-weight: 700; font-size: 12px; cursor: pointer; list-style: none; }
+.hunter-quick-fold { grid-column: 1 / -1; border-top: 1px solid #d2e2e0; padding-top: 4px; }
+.hunter-quick-fold > summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: #4f6664; font-weight: 700; font-size: 12px; cursor: pointer; list-style: none; }
 .hunter-quick-fold > summary::-webkit-details-marker { display: none; }
 .hunter-quick-fold > summary::after { content: '+'; font-size: 20px; }
 .hunter-quick-fold[open] > summary::after { content: '−'; }
@@ -91,17 +99,17 @@
 .hunter-home-tabs .hunter-world { display: grid; gap: 16px; align-items: start; }
 .hunter-home-tabs .hunter-map { height: 580px; }
 .hunter-home-tabs .hunter-record { display: grid; gap: 16px; align-items: start; }
-.hunter-pane-intro { padding: 10px 0 18px; color: #fff7df; }
-.hunter-pane-intro > small { color: #b9d69b; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.hunter-pane-intro { padding: 10px 0 18px; color: var(--page-ink); }
+.hunter-pane-intro > small { color: var(--page-accent); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
 .hunter-pane-intro h2 { margin: 6px 0 8px; font-size: 22px; letter-spacing: -.04em; }
-.hunter-pane-intro p { margin: 0; color: #c5d3c7; font-size: 12px; line-height: 1.7; }
+.hunter-pane-intro p { margin: 0; color: var(--page-ink-soft); font-size: 12px; line-height: 1.7; }
 .hunter-home-tabs .hunter-mistakes-pane { max-width: 720px; margin: 0 auto; }
 .hunter-home-tabs .hunter-panel .hunter-section-head button { min-height: 44px; }
-.hunter-home-tabs .hunter-daily .tdq-row.complete .tdq-mark { background: #357d50; color: white; }
+.hunter-home-tabs .hunter-daily .tdq-row.complete .tdq-mark { background: #357d76; color: white; }
 @media (min-width: 760px) {
   .app-shell:has(.screen.active .hunter-home-tabs) { max-width: 1060px; }
   .hunter-home-tabs .hunter-daily { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; }
-  .hunter-today-secondary { padding-left: 22px; border-left: 1px solid #dbe2d2; }
+  .hunter-today-secondary { padding-left: 22px; border-left: 1px solid #d2e2e0; }
   .hunter-home-tabs .hunter-world { grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); }
   .hunter-home-tabs .hunter-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hunter-home-tabs .hunter-guides { grid-column: 1 / -1; }
@@ -134,7 +142,7 @@
   .hunter-app-context > span { max-width: 15ch; font-size: 10px; }
 }
 
-/* 헌터 성장 · 단어 회독 요약 */
+/* 나의 성장 · 단어 회독 요약 */
 .hunter-words .hunter-growth-numbers b small { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
 .hunter-levelbars { display: grid; gap: 8px; margin-top: 12px; }
 .hunter-levelbar { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
@@ -142,3 +150,17 @@
 .hunter-levelbar > i { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .hunter-levelbar > i > em { display: block; height: 100%; border-radius: 99px; background: var(--kon); }
 .hunter-levelbar > small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ── ことたび 캐릭터 · 로고 그림 ── 코드로 그린 동그란 얼굴(src/data/characters.js). 잘리지 않게 통째로 보인다 */
+.hunter-guide > img, .hunter-guide.small > img { object-fit: contain; object-position: center bottom; transform: none; }
+.hunter-welcome > .hunter-guide { align-self: center; }
+.ht-portrait[data-art='char'] { background: transparent; }
+.ht-portrait[data-art='char'] img { object-fit: contain; object-position: center; }
+.hunter-app-ask img, .hunter-top-ask img, .hunter-app-context img, .gonfab img { object-fit: contain; background: transparent; }
+img.brand-logo { display: block; flex: 0 0 auto; object-fit: contain; transform: none; }
+.hunter-brand img.hunter-brand-mark { width: 42px; height: 42px; }
+.hunter-app-brand img.brand-logo { width: 30px; height: 30px; }
+img.gate-mark { padding: 10px; background: var(--surface); border: 1px solid var(--line); }
+.study-hub img.sh-mark { width: 34px; height: 34px; padding: 0; opacity: .9; }
+.hunter-license-card img.brand-logo { width: 38px; height: 38px; margin: 4px 0; }
+.hunter-guides button span small { display: block; font-size: 9px; color: var(--ink-soft); font-weight: 500; }

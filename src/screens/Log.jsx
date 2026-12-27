@@ -174,7 +174,7 @@ export default function Log({
         </button>
         {onOpenAsks && (
           <button className="listrow me-row" data-row="asks" onClick={onOpenAsks}>
-            <span className="rv-body"><b>곤에게 물어본 것</b><span>질문 · 답 모아 보기 · 파일로 내보내기</span></span>
+            <span className="rv-body"><b>코토에게 물어본 것</b><span>질문 · 답 모아 보기 · 파일로 내보내기</span></span>
             <span className="rv-cnt">{askCount}</span>
             <IconChevron className="chev" />
           </button>

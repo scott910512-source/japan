@@ -31,21 +31,21 @@ export default defineConfig({
          규칙(lib/swgate.js · main.jsx)은 이 모드에서 한 번도 못 쓰였다. 배포 뒤 처음 열면 몇 초 만에 홈으로 튕기던 이유다.
          prompt 모드는 새 버전을 받아 두고(waiting) 앱이 안전하다고 할 때만 갈아끼운다. */
       registerType: 'prompt',
-      includeAssets: ['icons/hxh-gon.svg', 'icons/hxh-gon-180.png', 'fonts/OFL.noto-sans-jp.txt'],
+      includeAssets: ['icons/kototabi.svg', 'icons/kototabi-180.png', 'fonts/OFL.noto-sans-jp.txt'],
       manifest: {
-        name: '日本語 HUNTER — 매일 성장하는 일본어',
-        short_name: '日本語 HUNTER',
+        name: 'ことたび — 여행하며 배우는 일본어',
+        short_name: 'ことたび',
         description: '일일 퀘스트와 오답 수련으로 N5부터 N3까지 성장하는 일본어 앱',
         lang: 'ko',
         scope: base,
         start_url: base,
         display: 'standalone',
-        background_color: '#102b35',
-        theme_color: '#102b35',
+        background_color: '#faf8f2',
+        theme_color: '#faf8f2',
         icons: [
-          { src: 'icons/hxh-gon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icons/hxh-gon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icons/hxh-gon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/kototabi-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/kototabi-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/kototabi-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

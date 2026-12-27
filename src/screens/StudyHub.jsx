@@ -3,6 +3,7 @@ import StudyMenuCard from '../components/StudyMenuCard.jsx';
 import { IconChevron } from '../components/Icons.jsx';
 import { FAV_MAX, favMenus, groupedMenus, isFav, starterMenu, toggleFav } from '../lib/menu.js';
 import '../styles/study-hub.css';
+import { LOGO_URL } from '../data/characters.js';
 
 const HINTS = {
   n3: '어휘·문법·한자를 함께', kiju: 'JLPT에 자주 나온 단어', words: '레벨별 단어를 반복 학습',
@@ -42,7 +43,7 @@ export default function StudyHub({ settings, onOpen, onChange, onToast }) {
     star={editing ? isFav(savedFavs, m.id) : null} onClick={() => tap(m.id)} />;
 
   return <div className="study-hub">
-    <div className="navtitle sh-head"><span><small>나의 수련실</small>학습</span><span className="sh-mark" aria-hidden="true">H×H</span></div>
+    <div className="navtitle sh-head"><span><small>오늘도 한 걸음</small>학습</span><img className="sh-mark brand-logo" src={LOGO_URL} alt="" aria-hidden="true" /></div>
     {editing && <div className="sh-editbar" role="region" aria-label="바로가기 편집">
       <span><b>바로가기 편집 중</b><small role="status">{favs.length} / {FAV_MAX}개 선택</small></span>
       <button className="sh-edit" type="button" onClick={() => setEditing(false)} aria-pressed="true">완료</button>

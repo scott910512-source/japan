@@ -465,7 +465,7 @@ export const DEFAULT_SETTINGS = {
   gttsKey: '',        // Google Cloud TTS 키 (기존 앱에서 쓰던 키를 그대로 물려받는다)
   useCloudTTS: true,
 
-  theme: 'dark',      // 'system' | 'light' | 'dark'
+  theme: 'light',     // 'system' | 'light' | 'dark' — ことたび는 여행 다이어리(밝은 종이)가 기본이다
   level: 'basic',
 };
 
